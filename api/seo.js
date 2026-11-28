@@ -1,4 +1,5 @@
 const SITE='https://sangredeluna.com';
+const PRIVATE_PREVIEW=process.env.VERCEL_ENV!=='production';
 const SOURCE_REF=process.env.VERCEL_GIT_COMMIT_SHA||'main';
 const RAW=`https://raw.githubusercontent.com/sangredelunaia-code/Sangre-de-Luna-Web/${SOURCE_REF}`;
 const FALLBACK='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@023846677b3a03f60109e50695e2e605cc671976';
@@ -51,7 +52,7 @@ async function source(file){
   if(hit&&Date.now()-hit.at<30*1000)return hit.html;
   let html;
   try{html=await fetchText(`${RAW}/${file}`,2800)}
-  catch(err){console.warn('SEO raw fallback:',file,err?.message||err);html=await fetchText(`${FALLBACK}/${file}`,3500)}
+  catch(err){if(PRIVATE_PREVIEW)throw err;console.warn('SEO raw fallback:',file,err?.message||err);html=await fetchText(`${FALLBACK}/${file}`,3500)}
   cache.set(file,{html,at:Date.now()});
   return html;
 }
@@ -98,7 +99,7 @@ function injectScript(html,src,needle){
 
 function inject(html,p){
   const canonical=`${SITE}${p.path==='/'?'':p.path}`;
-  const meta=`\n<meta name="description" content="${esc(p.description)}">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">\n<link rel="canonical" href="${canonical}">\n<meta property="og:locale" content="es_EC">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Sangre de Luna">\n<meta property="og:title" content="${esc(p.title)}">\n<meta property="og:description" content="${esc(p.description)}">\n<meta property="og:url" content="${canonical}">\n<meta property="og:image" content="${IMAGE}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${esc(p.title)}">\n<meta name="twitter:description" content="${esc(p.description)}">\n<meta name="twitter:image" content="${IMAGE}">`;
+  const meta=`\n<meta name="description" content="${esc(p.description)}">\n<meta name="robots" content="${PRIVATE_PREVIEW?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}">\n<link rel="canonical" href="${canonical}">\n<meta property="og:locale" content="es_EC">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Sangre de Luna">\n<meta property="og:title" content="${esc(p.title)}">\n<meta property="og:description" content="${esc(p.description)}">\n<meta property="og:url" content="${canonical}">\n<meta property="og:image" content="${IMAGE}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${esc(p.title)}">\n<meta name="twitter:description" content="${esc(p.description)}">\n<meta name="twitter:image" content="${IMAGE}">`;
   const schema={'@context':'https://schema.org','@graph':[{'@type':'WebSite','@id':`${SITE}/#website`,url:`${SITE}/`,name:'Sangre de Luna',inLanguage:'es',description:pages.home.description},{'@type':'WebPage','@id':`${canonical}#webpage`,url:canonical,name:p.title,description:p.description,inLanguage:'es',isPartOf:{'@id':`${SITE}/#website`},primaryImageOfPage:{'@type':'ImageObject',url:IMAGE}},...(p.path==='/'?[{'@type':'CreativeWorkSeries','@id':`${SITE}/#series`,name:'Sangre de Luna',url:`${SITE}/`,description:pages.home.description,inLanguage:'es',image:IMAGE}]:[])]};
   const structured=`\n<script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>\n`;
   const focus=p.section?`\n<script>addEventListener('DOMContentLoaded',()=>{const target=document.getElementById(${JSON.stringify(p.section)});if(target)setTimeout(()=>target.scrollIntoView({block:'start'}),80)},{once:true});</script>\n`:'';
@@ -135,10 +136,10 @@ module.exports=async(req,res)=>{
   try{
     const html=inject(await source(p.file),p);
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    res.setHeader('Cache-Control','public, s-maxage=30, stale-while-revalidate=120');
+    res.setHeader('Cache-Control',PRIVATE_PREVIEW?'private, no-store':'public, s-maxage=30, stale-while-revalidate=120');
     res.setHeader('Vary','Accept-Encoding');
     res.setHeader('Link',`<${SITE}${p.path==='/'?'':p.path}>; rel="canonical"`);
-    res.setHeader('X-Robots-Tag',req.query?.admin==='1'?'noindex, nofollow, nosnippet':'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    res.setHeader('X-Robots-Tag',PRIVATE_PREVIEW||req.query?.admin==='1'?'noindex, nofollow, nosnippet':'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     res.statusCode=200;
     return res.end(html);
   }catch(err){
