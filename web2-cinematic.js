@@ -7,8 +7,8 @@
  apply(theme,false);
  function ready(){
  function mountAll(){
- if(root.dataset.sdlWeb2==='fanclub'||root.dataset.sdlWeb2==='desafios'){
- const header=document.querySelector('header.top');
+ if(root.dataset.sdlWeb2==='fanclub'||root.dataset.sdlWeb2==='desafios'||root.dataset.sdlWeb2==='game'){
+ const header=document.querySelector('header.top')||(root.dataset.sdlWeb2==='game'?document.querySelector('#menu .actions,.top'):null);
  if(header&&!header.querySelector('.sdl-theme-slot')){
  const host=header.querySelector('.top-actions,.head-actions')||header;
  const slot=document.createElement('div');slot.className='sdl-theme-slot sdl-member-theme-slot';host.append(slot);
