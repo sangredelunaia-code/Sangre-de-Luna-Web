@@ -1,0 +1,30 @@
+/* Sangre de Luna WEB 2.0 — shared cinematic design, public pages only. */
+html[data-sdl-web2]{color-scheme:dark;--sdl-bg:#090807;--sdl-panel:#17120d;--sdl-deep:#0c0a08;--sdl-edge:#a77d5559;--sdl-accent:#d3a06a;--sdl-bright:#f3d5af;--sdl-text:#f0e7dc;--sdl-muted:#c0b3a4;--sdl-button:#49301d;--sdl-glow:#bd885a30;--sdl-shadow:#090705e8;--sdl-halo:#704b3033}
+html[data-sdl-web2][data-edition="silver"],html[data-sdl-web2][data-edition="royal"]{--sdl-bg:#090b10;--sdl-panel:#111925;--sdl-deep:#0b1019;--sdl-edge:#8ea5c259;--sdl-accent:#b9c7d9;--sdl-bright:#e3edf9;--sdl-text:#e8edf4;--sdl-muted:#b6c2d0;--sdl-button:#35465b;--sdl-glow:#a3c3ef30;--sdl-shadow:#080c14e8;--sdl-halo:#5b779b33}
+html[data-sdl-web2][data-edition="royal"]{--sdl-accent:#c6a574;--sdl-button:#493722;--sdl-bright:#f3d9b4}
+html[data-sdl-web2] body{color:var(--sdl-text);--bg:var(--sdl-bg);--night:var(--sdl-bg);--panel:var(--sdl-panel);--line:var(--sdl-edge);--ink:var(--sdl-text);--text:var(--sdl-text);--muted:var(--sdl-muted);--soft:var(--sdl-muted);--gold:var(--sdl-accent)}
+html[data-sdl-web2] a:focus-visible,html[data-sdl-web2] button:focus-visible,html[data-sdl-web2] select:focus-visible,html[data-sdl-web2] summary:focus-visible{outline:2px solid var(--sdl-bright);outline-offset:3px}
+html[data-sdl-web2] .brand{color:var(--sdl-bright)}html[data-sdl-web2] .brand img{filter:none}
+html[data-sdl-web2] .sdl-editions{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--sdl-edge);border-radius:999px;background:var(--sdl-deep);color:var(--sdl-text);font:12px system-ui,sans-serif;max-width:100%}
+html[data-sdl-web2] .sdl-editions select{color:var(--sdl-text);background:var(--sdl-deep);border:0;font:inherit;padding:5px 0;min-height:32px;max-width:100%}
+html[data-sdl-web2] .sdl-editions option{background:var(--sdl-deep);color:var(--sdl-text)}
+html[data-sdl-web2="libro"] body,html[data-sdl-web2="saga"] body,html[data-sdl-web2="universo"] body,html[data-sdl-web2="tienda"] body{background:radial-gradient(ellipse at 48% 0,var(--sdl-halo),transparent 55%),var(--sdl-bg)}
+html[data-sdl-web2="libro"] .book,html[data-sdl-web2] .saga-card,html[data-sdl-web2] .saga-summary,html[data-sdl-web2] .universe-glossary details{background:linear-gradient(135deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge);box-shadow:0 18px 45px #0004}
+html[data-sdl-web2] .saga-hero{background:linear-gradient(90deg,var(--sdl-shadow),#09080745),url('/assets/tour-360-dron.webp') center/cover;border-color:var(--sdl-edge);padding-block:clamp(55px,8vw,115px)}
+html[data-sdl-web2] .saga-section{border-color:var(--sdl-edge)}
+html[data-sdl-web2] .saga-ey,html[data-sdl-web2] .saga-number,html[data-sdl-web2] .eyebrow,html[data-sdl-web2] .kicker{color:var(--sdl-accent)}
+html[data-sdl-web2] .saga-hero h1,html[data-sdl-web2="libro"] h1,html[data-sdl-web2="tienda"] h1,html[data-sdl-web2="viaje"] h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;color:var(--sdl-bright)}
+html[data-sdl-web2] .saga-card p,html[data-sdl-web2] .saga-lead,html[data-sdl-web2] .saga-hero p,html[data-sdl-web2] .saga-summary p,html[data-sdl-web2] .saga-summary summary,html[data-sdl-web2] .saga-back,html[data-sdl-web2] .saga-foot,html[data-sdl-web2="libro"] h1 span,html[data-sdl-web2="libro"] .note,html[data-sdl-web2="libro"] .footer,html[data-sdl-web2="tienda"] .sub,html[data-sdl-web2="tienda"] footer{color:var(--sdl-muted)}
+html[data-sdl-web2] .saga-button,html[data-sdl-web2="libro"] .buy,html[data-sdl-web2="libro"] .back,html[data-sdl-web2="tienda"] .button,html[data-sdl-web2="viaje"] .primary,html[data-sdl-web2="viaje"] .secondary{background:linear-gradient(120deg,var(--sdl-button),var(--sdl-panel));color:var(--sdl-bright);border:1px solid var(--sdl-edge);box-shadow:0 0 18px var(--sdl-glow);border-radius:999px}
+html[data-sdl-web2] .saga-button:hover,html[data-sdl-web2="libro"] .buy:hover,html[data-sdl-web2="tienda"] .button:hover{background:var(--sdl-button);border-color:var(--sdl-accent);color:var(--sdl-bright)}
+html[data-sdl-web2="libro"] .top,html[data-sdl-web2="libro"] .cover{border-color:var(--sdl-edge)}
+html[data-sdl-web2="tienda"] .moon{background:radial-gradient(circle at 36% 28%,#f8f1e5,var(--sdl-accent) 44%,var(--sdl-button) 90%);box-shadow:0 0 75px var(--sdl-glow)}
+html[data-sdl-web2="tienda"] .moon:after{background:var(--sdl-bg)}html[data-sdl-web2="tienda"] .shine{color:var(--sdl-bright);text-shadow:0 0 22px var(--sdl-glow)}
+html[data-sdl-web2="tienda"] section[aria-label="Consulta de disponibilidad de Gelato"]{background:var(--sdl-panel)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2="tienda"] #sdl-ship-country{background:var(--sdl-deep)!important;color:var(--sdl-text)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2="mapa"] .world{background:radial-gradient(ellipse at 50% 20%,var(--sdl-halo),transparent 50%),var(--sdl-bg)}
+html[data-sdl-web2="mapa"] .return,html[data-sdl-web2="mapa"] .icon-btn,html[data-sdl-web2="tour"] .return,html[data-sdl-web2="tour"] .control,html[data-sdl-web2="viaje"] .back,html[data-sdl-web2="viaje"] .voice{background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="tour"] .scene-card,html[data-sdl-web2="mapa"] .legend,html[data-sdl-web2="viaje"] .panel,html[data-sdl-web2="viaje"] .quiz,html[data-sdl-web2="viaje"] .rank-card{background:var(--sdl-panel);border-color:var(--sdl-edge)}
+html[data-sdl-web2="tour"] .scene-card h1{color:var(--sdl-bright);font-family:Georgia,serif}
+html[data-sdl-web2="viaje"] body:before{background:linear-gradient(#07060588,var(--sdl-shadow)),url('/assets/tour-360-dron.webp') center/cover}
+@media(max-width:700px){html[data-sdl-web2] .sdl-editions{font-size:11px}html[data-sdl-web2] .sdl-editions select{min-height:44px;font-size:16px}}
