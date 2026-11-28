@@ -1,0 +1,22 @@
+/* Cinematic Welcome 2.0 — independent full-screen layer, retains official logo. */
+html.sdl-welcome-open{overflow:hidden}
+.sdl-welcome{--welcome-accent:#d3a06a;--welcome-bright:#f3d5af;--welcome-shadow:#100b08;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:#080706;color:#fff}
+html[data-edition="silver"] .sdl-welcome{--welcome-accent:#b9c7d9;--welcome-bright:#e3edf9;--welcome-shadow:#090e17}
+html[data-edition="royal"] .sdl-welcome{--welcome-accent:#c6a574;--welcome-bright:#f3d9b4;--welcome-shadow:#080d17}
+.sdl-welcome::backdrop{background:#080706}
+.sdl-welcome[open]{display:grid;place-items:center;animation:sdl-welcome-in .6s ease both}
+.sdl-welcome-bg,.sdl-welcome-bg img,.sdl-welcome-video,.sdl-welcome-shade,.sdl-welcome-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sdl-welcome-bg img,.sdl-welcome-video{object-fit:cover;object-position:center}
+.sdl-welcome-shade{background:radial-gradient(ellipse at 50% 35%,transparent 8%,#0005 45%,#000b 100%),linear-gradient(0deg,var(--welcome-shadow),#0002 62%);opacity:.95}
+.sdl-welcome-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,22px);width:min(900px,92vw);max-height:100%;padding:20px;text-align:center;animation:sdl-welcome-rise .85s ease both}
+.sdl-welcome-logo{width:min(520px,76vw,62vh);height:auto;max-height:57vh;object-fit:contain;filter:drop-shadow(0 12px 30px #000b) drop-shadow(0 0 22px color-mix(in srgb,var(--welcome-accent) 25%,transparent))}
+.sdl-welcome-phrase{margin:0;font:600 clamp(11px,1.4vw,16px)/1.6 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--welcome-bright);text-shadow:0 2px 12px #000}
+.sdl-welcome-enter{border:1px solid var(--welcome-bright);border-radius:999px;padding:13px 30px;background:linear-gradient(120deg,var(--welcome-bright),var(--welcome-accent));color:#100b07;font:800 13px system-ui;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 35px #0009}
+.sdl-welcome-options{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.sdl-welcome-options button{border:0;background:transparent;color:var(--welcome-bright);font:500 12px system-ui;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.sdl-welcome button[hidden]{display:none}
+.sdl-welcome button:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.sdl-welcome-progress{width:min(180px,45vw);height:2px;background:#ffffff26;border-radius:9px;overflow:hidden}.sdl-welcome-progress i{display:block;height:100%;background:var(--welcome-accent);transform-origin:left;animation:sdl-welcome-progress var(--sdl-welcome-duration,4s) linear both}
+.sdl-welcome-particles i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;background:var(--welcome-bright);border-radius:50%;opacity:.4;box-shadow:0 0 8px var(--welcome-accent);animation:sdl-welcome-float 4s var(--delay) ease-in-out infinite alternate}
+@keyframes sdl-welcome-in{from{opacity:0}to{opacity:1}}@keyframes sdl-welcome-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes sdl-welcome-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes sdl-welcome-float{to{transform:translate(8px,-22px);opacity:.08}}
+.sdl-welcome-still,.sdl-welcome-still *{animation:none!important}
+@media(max-width:600px){.sdl-welcome-logo{width:min(82vw,54vh);max-height:55vh}.sdl-welcome-content{gap:14px}.sdl-welcome-phrase{font-size:11px}.sdl-welcome-enter{padding:13px 24px}}
+@media(prefers-reduced-motion:reduce){.sdl-welcome,.sdl-welcome *{animation:none!important}}
