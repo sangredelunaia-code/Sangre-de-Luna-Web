@@ -1,6 +1,6 @@
 const SITE='https://sangredeluna.com';
 const PRIVATE_PREVIEW=process.env.VERCEL_ENV!=='production';
-const SOURCE_REF=process.env.VERCEL_GIT_COMMIT_SHA||'main';
+const SOURCE_REF=process.env.VERCEL_GIT_COMMIT_SHA||(PRIVATE_PREVIEW?'':'main');
 const RAW=`https://raw.githubusercontent.com/sangredelunaia-code/Sangre-de-Luna-Web/${SOURCE_REF}`;
 const FALLBACK='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@023846677b3a03f60109e50695e2e605cc671976';
 const CDN='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main';
@@ -48,6 +48,7 @@ async function fetchText(url,timeout=2800){
 }
 
 async function source(file){
+  if(!SOURCE_REF)throw new Error('Missing preview commit SHA');
   const hit=cache.get(file);
   if(hit&&Date.now()-hit.at<30*1000)return hit.html;
   let html;
@@ -60,12 +61,12 @@ async function source(file){
 function resolveKey(req){
   const raw=req.query?.route;
   const queryKey=Array.isArray(raw)?raw[0]:raw;
-  if(queryKey&&pages[String(queryKey)])return String(queryKey);
+  if(queryKey&&Object.hasOwn(pages,String(queryKey)))return String(queryKey);
   for(const value of [req.headers?.['x-vercel-original-url'],req.headers?.['x-original-url'],req.url]){
     if(!value)continue;
     try{
       const pathname=new URL(String(value),SITE).pathname.replace(/\/$/,'')||'/';
-      if(pathAliases[pathname])return pathAliases[pathname];
+      if(Object.hasOwn(pathAliases,pathname))return pathAliases[pathname];
     }catch{}
   }
   return 'home';
