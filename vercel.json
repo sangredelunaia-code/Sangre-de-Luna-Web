@@ -60,6 +60,16 @@
       "source": "/manada",
       "destination": "/fanclub",
       "permanent": true
+    },
+    {
+      "source": "/jugar",
+      "destination": "/game-restored/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/juego",
+      "destination": "/game-restored/index.html",
+      "permanent": false
     }
   ],
   "headers": [
@@ -367,14 +377,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/jugar",
-      "destination": "/game-restored/index.html"
-    },
-    {
-      "source": "/juego",
-      "destination": "/game-restored/index.html"
-    },
     {
       "source": "/tienda-privada/productos/bolsas",
       "destination": "/api/tienda-preview?view=tipo-bolsas"
