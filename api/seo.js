@@ -153,7 +153,7 @@ module.exports=async(req,res)=>{
   if(!p){res.statusCode=404;return res.end('Not found')}
   try{
     const useWeb2=WEB2_PREVIEW_BRANCH&&Object.hasOwn(web2Sections,key)&&!req.query?.admin;
-    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(p.file),p);
+    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(WEB2_PREVIEW_BRANCH&&p.file==='index.html'?'legacy-index.html':p.file),p);
     if(WEB2_PREVIEW_BRANCH&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
     res.setHeader('Content-Type','text/html; charset=utf-8');
     res.setHeader('Cache-Control',PRIVATE_PREVIEW?'private, no-store':'public, s-maxage=30, stale-while-revalidate=120');
