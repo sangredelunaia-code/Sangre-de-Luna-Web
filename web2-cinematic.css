@@ -97,3 +97,33 @@ html[data-sdl-web2] .manada-challenges :is(.challenge-intro-copy p,.challenge-oa
 html[data-sdl-web2] .manada-challenges :is(.challenge-season,.challenge-oath b,.challenge-preview-card h4){color:var(--sdl-bright)}
 html[data-sdl-web2] .manada-challenges :is(.challenge-icon,.challenge-chip:not(.earned)){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-accent)}
 @media(prefers-reduced-motion:reduce){html[data-sdl-web2="fanclub"] #portal :is(.portal-kicker,h1,.portal-quote,.portal-actions){animation:none!important;opacity:1!important;transform:none!important}}
+
+/* V0.15.3 — secondary public controls and member presentation; preserve official credential artwork, status semantics and authentication. */
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-panel,.sdlg-panel){background:linear-gradient(180deg,var(--sdl-panel),var(--sdl-deep))!important;border-color:var(--sdl-edge)!important;color:var(--sdl-text)!important;box-shadow:0 28px 90px #000d,0 0 35px var(--sdl-glow)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-head,.sdlg-head,.cronista-form,.sdlg-form){background:var(--sdl-panel)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-launch,.sdlg-launch,.cronista-avatar,.sdlg-avatar){background:radial-gradient(circle,var(--sdl-button),var(--sdl-deep))!important;border-color:var(--sdl-accent)!important;box-shadow:0 12px 35px #000a,0 0 25px var(--sdl-glow)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-tool,.sdlg-tool,.cronista-input,.sdlg-input){background:var(--sdl-deep)!important;color:var(--sdl-text)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-quick,.sdlg-quick) button{background:var(--sdl-panel)!important;color:var(--sdl-text)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-send,.sdlg-send){background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent))!important;color:#100c08!important;border-color:var(--sdl-bright)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-note,.sdlg-note){color:var(--sdl-muted)!important}
+html[data-sdl-web2] body .sdl-ambient-global-toggle{background:var(--sdl-deep)!important;color:var(--sdl-bright)!important;border-color:var(--sdl-edge)!important;box-shadow:0 12px 34px #0009,0 0 20px var(--sdl-glow)!important}
+html[data-sdl-web2] body .sdl-ambient-global-toggle:hover{border-color:var(--sdl-accent)!important}
+html[data-sdl-web2="tienda"] body #sdl-store-companions .sdl-c-actions button,html[data-sdl-web2="tienda"] body #sdl-c-panel{background:var(--sdl-panel);color:var(--sdl-text);border-color:var(--sdl-edge)}
+html[data-sdl-web2="tienda"] body #sdl-store-assistant,html[data-sdl-web2="tienda"] body #sdl-store-assistant .sdl-shop-head{background:var(--sdl-deep);color:var(--sdl-text);border-color:var(--sdl-edge)}
+html[data-sdl-web2="tienda"] body #sdl-store-assistant :is(.sdl-shop-topics button,#sdl-shop-question,#sdl-shop-close){background:var(--sdl-panel);color:var(--sdl-text);border-color:var(--sdl-edge)}
+html[data-sdl-web2="tienda"] body #sdl-shop-chat button{background:var(--sdl-accent);color:#100c08;border-color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain :is(.fan-content,.fan-credential,.fan-card,.faction-card):not(.fan-digital-card):not(.fan-exact-card){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] #fanMain .section.alt{background:var(--sdl-deep);border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] #fanMain :is(.fan-content,.faction-card,.fan-card)>p{color:var(--sdl-muted)}
+html[data-sdl-web2="fanclub"] #fanMain .faction-card :is(b,small){color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain .fan-credential-actions .btn{background:var(--sdl-panel);color:var(--sdl-text);border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] #fanMain .fan-credential-actions .btn.pri{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#100c08}
+html[data-sdl-web2="fanclub"] #fanMain :is(.sdl-rank-board,.sdl-rank-row,.sdl-rank-me,.sdl-rank-prefs,.sdl-mission-shell,.sdl-mission-main,.sdl-mission-card,.sdl-mission-upcoming){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] #fanMain :is(.sdl-rank-chip,.sdl-mission-chip,.sdl-mission-icon){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain :is(.sdl-rank-name,.sdl-rank-points,.sdl-mission-ey){color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain .sdl-mission-cta{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#100c08;border-color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain .manada-challenges :is(.challenge-profile,.challenge-stat,.challenge-card:not(.done)){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] #fanMain .manada-challenges :is(.challenge-level,.challenge-level small,.challenge-stat b,.challenge-card:not(.done) h4){color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain .manada-challenges :is(.challenge-stat small,.challenge-progress-note,.challenge-card:not(.done) p){color:var(--sdl-muted)}
+html[data-sdl-web2="fanclub"] #fanMain .manada-challenges .challenge-progress i{background:linear-gradient(90deg,var(--sdl-button),var(--sdl-accent),var(--sdl-bright));box-shadow:0 0 15px var(--sdl-glow)}
+@media print{html[data-sdl-web2="fanclub"] #fanMain .fan-credential{background:transparent;box-shadow:none;border:0}}
