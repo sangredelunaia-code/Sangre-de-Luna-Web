@@ -20,3 +20,20 @@ html[data-edition="royal"] .sdl-welcome{--welcome-accent:#c6a574;--welcome-brigh
 .sdl-welcome-still,.sdl-welcome-still *{animation:none!important}
 @media(max-width:600px){.sdl-welcome-logo{width:min(82vw,54vh);max-height:55vh}.sdl-welcome-content{gap:14px}.sdl-welcome-phrase{font-size:11px}.sdl-welcome-enter{padding:13px 24px}}
 @media(prefers-reduced-motion:reduce){.sdl-welcome,.sdl-welcome *{animation:none!important}}
+
+/* Gate transition: black reveal, two perspective leaves; no remote writes. */
+.sdl-welcome-progress[hidden]{display:none}
+.sdl-gate-stage{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none;perspective:1200px;opacity:0;animation:sdl-gate-stage var(--gate-time,4s) linear both}
+.sdl-gate-leaf{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;backface-visibility:hidden;background:repeating-linear-gradient(90deg,#24150e 0px,#4c3020 4px,#67432a 28px,#302017 32px);border:2px solid #947348;box-sizing:border-box;box-shadow:inset 0 0 80px #0009}
+.sdl-gate-leaf img{position:absolute;top:0;width:200%;height:100%;max-width:none;object-fit:cover;object-position:center}
+.sdl-gate-left{left:0;transform-origin:left center;animation:sdl-gate-left var(--gate-time,4s) cubic-bezier(.45,.05,.2,1) both}
+.sdl-gate-right{right:0;transform-origin:right center;animation:sdl-gate-right var(--gate-time,4s) cubic-bezier(.45,.05,.2,1) both}
+.sdl-gate-left img{left:0}.sdl-gate-right img{right:0}
+.sdl-welcome.sdl-gate-entering{animation:sdl-gate-base var(--gate-time,4s) linear both}
+.sdl-welcome.sdl-gate-entering::backdrop{animation:sdl-gate-base var(--gate-time,4s) linear both}
+.sdl-gate-entering>:not(.sdl-gate-stage){animation:sdl-gate-hide var(--gate-time,4s) linear both}
+@keyframes sdl-gate-stage{0%,12%{opacity:0}20%,92%{opacity:1}100%{opacity:0}}
+@keyframes sdl-gate-left{0%,28%{transform:rotateY(0)}90%,100%{transform:rotateY(-100deg)}}
+@keyframes sdl-gate-right{0%,28%{transform:rotateY(0)}90%,100%{transform:rotateY(100deg)}}
+@keyframes sdl-gate-hide{0%{opacity:1}12%,100%{opacity:0;visibility:hidden}}
+@keyframes sdl-gate-base{0%,28%{background:#000}70%,100%{background:transparent}}
