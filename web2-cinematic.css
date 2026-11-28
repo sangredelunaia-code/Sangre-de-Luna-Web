@@ -140,3 +140,36 @@ html[data-sdl-web2] .manada-challenges .challenge-answer input{accent-color:var(
 html[data-sdl-web2] .manada-challenges .challenge-progress i{background:linear-gradient(90deg,var(--sdl-button),var(--sdl-accent),var(--sdl-bright))}
 html[data-sdl-web2] .manada-challenges :is(.challenge-runner-actions,.challenge-card-action) .btn.pri{background:linear-gradient(135deg,var(--sdl-button),var(--sdl-deep));border-color:var(--sdl-accent);color:var(--sdl-bright)}
 @media(max-width:560px){html[data-sdl-web2] .manada-challenges .challenge-answer-grid{grid-template-columns:minmax(0,1fr)}html[data-sdl-web2] .manada-challenges .challenge-runner-actions{flex-wrap:wrap}}
+
+/* V0.15.8 — Member interface: original dynamic panels, not admin, credential artwork, or reward rarity. */
+html[data-sdl-web2="fanclub"] :is(.sdl-manada-portal,.sdl-private-credential){background:radial-gradient(ellipse at 50% 0,var(--sdl-halo),transparent 42%),var(--sdl-bg);border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] :is(.sdl-manada-card,.sdl-access-session,.sdl-ach-panel,.sdl-exp,.sdl-rank,.sdl-mission-shell){background-color:var(--sdl-panel);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] :is(.sdl-access-session,.sdl-ach-panel,.sdl-exp,.sdl-rank){background:radial-gradient(ellipse at 90% 5%,var(--sdl-halo),transparent 35%),linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep))}
+html[data-sdl-web2="fanclub"] .sdl-manada-card:hover{border-color:var(--sdl-accent);box-shadow:0 24px 70px #0009,0 0 25px var(--sdl-glow)}
+html[data-sdl-web2="fanclub"] .sdl-manada-card:after{background:linear-gradient(180deg,transparent 12%,#0003 45%,var(--sdl-shadow) 100%)}
+html[data-sdl-web2="fanclub"] :is(.sdl-manada-portal-head h2,.sdl-manada-card h3,.sdl-private-page-head h2,.sdl-card-go,.sdl-private-page-head .back,.sdl-access-session h4,.sdl-ach-head h3,.sdl-exp-head h3,.sdl-rank-head h3){color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] :is(.sdl-manada-card p,.sdl-manada-portal-head p,.sdl-private-page-head p,.sdl-access-session p,.sdl-ach-badge p,.sdl-ach-badge small,.sdl-exp-card p,.sdl-pref-note){color:var(--sdl-muted)}
+html[data-sdl-web2="fanclub"] :is(.sdl-ach-stat,.sdl-exp-chip,.sdl-rank-chip,.sdl-mission-chip){border-color:var(--sdl-edge);background:var(--sdl-deep);color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] .sdl-ach-badge{background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] .sdl-ach-badge.locked{opacity:.64}
+html[data-sdl-web2="fanclub"] .sdl-exp-card:not(.done),html[data-sdl-web2="fanclub"] .sdl-exp-quiz{background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-q,.sdl-exp-opt){border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] .sdl-exp-opt:has(input:checked){background:var(--sdl-panel);border-color:var(--sdl-accent)}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-opt input,.sdl-rank-prefs input[type=checkbox],#fanPoll input,#fanTrivia input){accent-color:var(--sdl-accent)}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-points,.sdl-rank-pos,.sdl-mission-section-head h3,.sdl-ach-collection-title){color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-progress,.sdl-route-progress){background-color:var(--sdl-deep)}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-progress i,.sdl-route-progress i){background:linear-gradient(90deg,var(--sdl-button),var(--sdl-accent),var(--sdl-bright))}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-btn,.sdl-exp-quiz .sdl-exp-actions button,.sdl-pref-save,.sdl-share-badge-btn,.sdl-major-close,.sdl-reset-close){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] :is(.sdl-exp-quiz .sdl-exp-actions button.primary,.sdl-major-actions button.primary,.sdl-reset-btn){background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#100c08;border-color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] :is(.sdl-ach-toast,.sdl-reset-box,.sdl-major-box:not(.legendaria)){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge);color:var(--sdl-text);box-shadow:0 24px 70px #000b,0 0 28px var(--sdl-glow)}
+html[data-sdl-web2="fanclub"] :is(.sdl-ach-toast small,.sdl-reset-link,.sdl-major-box:not(.legendaria) .sdl-major-ey){color:var(--sdl-accent)}
+html[data-sdl-web2="fanclub"] :is(.sdl-ach-toast p,.sdl-reset-head p,.sdl-major-head p,.sdl-major-copy p,.sdl-reset-field label){color:var(--sdl-muted)}
+html[data-sdl-web2="fanclub"] :is(.sdl-reset-field input,.sdl-rank-prefs input[type=text],#sdlRankAlias,#fanAdminMessageText){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] :is(.sdl-reset-field input,#sdlRankAlias,#fanAdminMessageText):focus{border-color:var(--sdl-accent);box-shadow:0 0 0 3px var(--sdl-glow)}
+html[data-sdl-web2="fanclub"] .sdl-major-actions button:not(.fb):not(.primary){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] #fanMain :is(#fanPoll,#fanTrivia,#fanContent) :is(.fan-result,.trivia-q,.trivia-options label,.fan-content){background-color:var(--sdl-panel);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] #fanMain :is(#fanPoll,#fanTrivia,#fanAdminMessageForm) .btn.pri{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#100c08;border-color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #fanMain .fan-content:hover{border-color:var(--sdl-accent);box-shadow:0 12px 35px var(--sdl-glow)}
+html[data-sdl-web2="fanclub"] #fanMain :is(.fan-session-chip,.fan-code,.fan-print-note){color:var(--sdl-bright)}
+@media(max-width:560px){html[data-sdl-web2="fanclub"] :is(.sdl-ach-panel,.sdl-exp,.sdl-rank){padding:16px}html[data-sdl-web2="fanclub"] :is(.sdl-ach-grid,.sdl-exp-grid,.sdl-manada-cards){grid-template-columns:minmax(0,1fr)}html[data-sdl-web2="fanclub"] .sdl-major-box{max-width:100%;max-height:90dvh}}
+@media(prefers-reduced-motion:reduce){html[data-sdl-web2="fanclub"] :is(.sdl-manada-card,.sdl-ach-toast,.fan-content){animation:none;transition:none}}
