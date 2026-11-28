@@ -140,13 +140,21 @@ function web2Entry(html,key){
   return html.replace('</head>',bootstrap+'</head>');
 }
 
+function themeChallenges(html){
+ if(!/<html\b[^>]*>/i.test(html)||!/<\/head>/i.test(html))throw new Error('Invalid original challenges page');
+ if(!/\bdata-sdl-web2=/.test(html))html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="desafios" data-edition="gold">');
+ if(!html.includes('href="/web2-cinematic.css"'))html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"></head>');
+ return html;
+}
+
 module.exports=async(req,res)=>{
   const key=resolveKey(req);
   const p=pages[key];
   if(!p){res.statusCode=404;return res.end('Not found')}
   try{
     const useWeb2=WEB2_PREVIEW_BRANCH&&Object.hasOwn(web2Sections,key)&&!req.query?.admin;
-    const html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(p.file),p);
+    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(p.file),p);
+    if(WEB2_PREVIEW_BRANCH&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
     res.setHeader('Content-Type','text/html; charset=utf-8');
     res.setHeader('Cache-Control',PRIVATE_PREVIEW?'private, no-store':'public, s-maxage=30, stale-while-revalidate=120');
     res.setHeader('Vary','Accept-Encoding');
