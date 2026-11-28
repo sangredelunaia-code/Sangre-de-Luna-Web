@@ -60,3 +60,40 @@ html[data-sdl-web2="tour"] .territory.active{border-color:var(--sdl-accent);box-
 html[data-sdl-web2="tour"] #startButton{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));border-color:var(--sdl-bright);color:#100c08!important;-webkit-text-fill-color:#100c08!important}
 @media(max-width:560px){html[data-sdl-web2="tour"] #sdl360App .s360-panel{padding:14px}html[data-sdl-web2="tour"] #sdl360App .s360-territory{min-height:138px}html[data-sdl-web2="tour"] #sdl360App .s360-start{min-width:0;width:100%}}
 @media(max-height:760px){html[data-sdl-web2="tour"] #sdl360App .s360-overlay{align-items:start}}
+
+/* V0.15.2 — generated public navigation, La Manada public entrance and challenges. Keep all JS behavior intact. */
+html[data-sdl-web2] body header.top:has(nav.sdl-site-nav){background:linear-gradient(110deg,var(--sdl-panel),var(--sdl-deep))!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav{background:var(--sdl-deep)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav :is(.sdl-nav-link,.sdl-nav-toggle){color:var(--sdl-text)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-nav-group.is-open>.sdl-nav-toggle{background:var(--sdl-button)!important;color:var(--sdl-bright)!important;border-color:var(--sdl-accent)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-nav-group.is-open>.sdl-nav-toggle:after{border-bottom-color:var(--sdl-panel)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-nav-panel{background:linear-gradient(135deg,var(--sdl-panel),var(--sdl-deep))!important;color:var(--sdl-text)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-mega-head{border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav :is(.sdl-mega-head h2,.sdl-mega-grid h3,.sdl-mega-close){color:var(--sdl-bright)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-nav-panel a{color:var(--sdl-text)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-nav-panel a:hover{background:var(--sdl-button)!important;color:var(--sdl-bright)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav .sdl-nav-panel a small{color:var(--sdl-muted)!important}
+html[data-sdl-web2] body header.top :is(.head-actions .fanclub-head-btn,.head-actions .admin-entry,.socials .social,.sdl-header-search){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep))!important;border-color:var(--sdl-edge)!important;color:var(--sdl-text)!important}
+html[data-sdl-web2] body header.top :is(.head-actions .fanclub-head-btn,.head-actions .admin-entry,.socials .social):hover{background:var(--sdl-button)!important;border-color:var(--sdl-accent)!important;color:var(--sdl-bright)!important}
+html[data-sdl-web2="fanclub"] body{--blue:var(--sdl-accent);--silver:var(--sdl-bright);background:radial-gradient(ellipse at 50% 0,var(--sdl-halo),transparent 42%),var(--sdl-bg)}
+html[data-sdl-web2="fanclub"] #portal{background:var(--sdl-bg)}
+html[data-sdl-web2="fanclub"] #portal:after{background:radial-gradient(circle at 50% 35%,transparent 14%,#09080766 45%,var(--sdl-shadow) 100%),linear-gradient(0deg,var(--sdl-shadow),transparent 58%)}
+html[data-sdl-web2="fanclub"] #portal .portal-kicker,html[data-sdl-web2="fanclub"] #portal .gate-hint,html[data-sdl-web2="fanclub"] #fanMain .ey{color:var(--sdl-accent)}
+html[data-sdl-web2="fanclub"] #portal h1,html[data-sdl-web2="fanclub"] .manada-hero h2{color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #portal h1 span,html[data-sdl-web2="fanclub"] .manada-hero h2 span{color:var(--sdl-bright);-webkit-text-stroke:0}
+html[data-sdl-web2="fanclub"] #portal .portal-quote,html[data-sdl-web2="fanclub"] .manada-hero p,html[data-sdl-web2="fanclub"] #acceso .fan-card p{color:var(--sdl-muted)}
+html[data-sdl-web2="fanclub"] #portal .portal-emblem,html[data-sdl-web2="fanclub"] .hero-crest img{filter:drop-shadow(0 0 30px var(--sdl-glow))}
+html[data-sdl-web2="fanclub"] .manada-hero{border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] .manada-hero:after{background:linear-gradient(90deg,var(--sdl-shadow),#09080755 50%,var(--sdl-shadow)),linear-gradient(0deg,var(--sdl-bg),transparent 58%)}
+html[data-sdl-web2="fanclub"] :is(#portal,.manada-hero,#acceso) .btn{background:var(--sdl-panel);border:1px solid var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] :is(#portal,.manada-hero,#acceso) .btn.pri{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#100c08;border-color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] #acceso .fan-card{background:linear-gradient(135deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge)}
+html[data-sdl-web2="fanclub"] #acceso .fld label,html[data-sdl-web2="fanclub"] #acceso .fan-password-help{color:var(--sdl-muted)}
+html[data-sdl-web2="fanclub"] #acceso :is(.fld input,.fld select,.fld textarea,.fan-option){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="fanclub"] #acceso :is(.fld input,.fld select,.fld textarea):focus{border-color:var(--sdl-accent);box-shadow:0 0 0 3px var(--sdl-glow)}
+html[data-sdl-web2] .manada-challenges{background:radial-gradient(ellipse at 82% 8%,var(--sdl-halo),transparent 38%),var(--sdl-bg)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-intro-copy,.challenge-oath,.challenge-preview-card,.challenge-lock-panel){background:linear-gradient(135deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-intro-copy p,.challenge-oath p,.challenge-preview-card p,.challenge-lock-panel p){color:var(--sdl-muted)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-season,.challenge-oath b,.challenge-preview-card h4){color:var(--sdl-bright)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-icon,.challenge-chip:not(.earned)){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-accent)}
+@media(prefers-reduced-motion:reduce){html[data-sdl-web2="fanclub"] #portal :is(.portal-kicker,h1,.portal-quote,.portal-actions){animation:none!important;opacity:1!important;transform:none!important}}
