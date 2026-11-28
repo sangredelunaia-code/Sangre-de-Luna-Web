@@ -7,7 +7,7 @@ function media(value,fallback=''){if(typeof value!=='string')return fallback;con
 function normalize(raw){const r=raw&&typeof raw==='object'?raw:{};const result={...defaults};for(const k of ['enabled','particles','animation','skip','campaign'])if(typeof r[k]==='boolean')result[k]=r[k];if(['session','day','always','campaign'].includes(r.frequency))result.frequency=r.frequency;const seconds=Number(r.duration);if(Number.isFinite(seconds)&&seconds>=3&&seconds<=15)result.duration=seconds;for(const k of ['phrase','button'])if(typeof r[k]==='string'&&r[k].trim())result[k]=r[k].trim().slice(0,k==='phrase'?220:70);for(const k of ['background','mobile','logo','video','music'])result[k]=media(r[k],defaults[k]);return result}
 function readDraft(){try{return normalize(JSON.parse(localStorage.getItem(draftKey)||'null'))}catch{return normalize(null)}}
 function writeDraft(value){try{localStorage.setItem(draftKey,JSON.stringify(normalize(value)));return true}catch{return false}}
-function shouldShow(c,{path,hash,admin,preview,sessionSeen,daySeen}){if(admin||!['/','/index.html','/web2-concept.html'].includes(path)||!['','#/inicio','#inicio'].includes(hash))return false;if(preview)return true;if(!c.enabled)return false;if(c.frequency==='campaign'&&!c.campaign)return false;if(c.frequency==='session'||c.frequency==='campaign')return !sessionSeen;if(c.frequency==='day')return !daySeen;return true}
+function shouldShow(c,{path,hash,admin,preview,sessionSeen,daySeen}){if(admin||!['/','/index.html','/web2-concept.html','/web2-concept'].includes(path)||!['','#/inicio','#inicio'].includes(hash))return false;if(preview)return true;if(!c.enabled)return false;if(c.frequency==='campaign'&&!c.campaign)return false;if(c.frequency==='session'||c.frequency==='campaign')return !sessionSeen;if(c.frequency==='day')return !daySeen;return true}
 window.SDLWelcome=Object.freeze({defaults,normalize,readDraft,writeDraft,shouldShow,draftKey});
 function ready(){
  if(!document.documentElement.hasAttribute('data-sdl-welcome'))return;
@@ -28,7 +28,8 @@ function ready(){
  $('.sdl-welcome-enter').onclick=finish;$('.sdl-welcome-skip').onclick=finish;dialog.addEventListener('cancel',e=>{e.preventDefault();finish()});window.addEventListener('hashchange',finish,{once:true});document.body.append(dialog);
  try{dialog.showModal()}catch{dialog.remove();return}
  document.documentElement.classList.add('sdl-welcome-open');if(!preview)try{sessionStorage.setItem(seenKey,'1');localStorage.setItem(seenKey+'-day',today)}catch{}
- timer=setTimeout(finish,c.duration*1000);
+ // Explicit private review stays open until the reviewer chooses to enter.
+ if(preview){dialog.querySelector('.sdl-welcome-progress').hidden=true;}else timer=setTimeout(finish,c.duration*1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();
