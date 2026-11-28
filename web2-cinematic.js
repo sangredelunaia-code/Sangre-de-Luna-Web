@@ -5,10 +5,25 @@
  let theme='gold';try{theme=normalize(localStorage.getItem(key))}catch{}
  function apply(v,persist){theme=normalize(v);root.dataset.edition=theme;document.querySelectorAll('.sdl-theme-slot .sdl-editions select').forEach(s=>s.value=theme);if(persist)try{localStorage.setItem(key,theme)}catch{}}
  apply(theme,false);
+ 
+ const localRoutes=Object.freeze({'/':'/','/index':'/','/index.html':'/','/episodios':'/episodios','/personajes':'/personajes','/historias':'/historias','/musica':'/musica','/galeria':'/galeria','/universo':'/universo.html','/universo.html':'/universo.html','/saga':'/saga.html','/saga.html':'/saga.html','/libro.html':'/libro.html','/tienda':'/tienda.html','/tienda.html':'/tienda.html','/mapa':'/mapa','/mapa.html':'/mapa','/tour':'/tour','/tour.html':'/tour','/viaje':'/viaje','/viaje.html':'/viaje','/mi-viaje':'/viaje','/fanclub':'/fanclub','/fanclub.html':'/fanclub','/la-manada':'/la-manada','/la-manada/credencial':'/la-manada/credencial','/la-manada/desafios':'/la-manada/desafios','/la-manada/facciones':'/la-manada/facciones','/la-manada/contenidos':'/la-manada/contenidos','/desafios':'/desafios','/jugar':'/jugar','/juego':'/juego'});
+ function localDestination(raw){
+  const match=/^https:\/\/(?:www\.)?sangredeluna\.com(?=\/|\?|#|$)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(raw||'');
+  if(!match)return null;
+  const path=match[1]||'/',search=match[2]||'',hash=match[3]||'';
+  if(!Object.hasOwn(localRoutes,path)||/(?:^|[?&])admin(?:=|&|$)/i.test(search))return null;
+  const dest=localRoutes[path];
+  return dest+search+(dest==='/'&&hash==='#inicio'?'#/inicio':hash);
+ }
+ function normalizeLinks(){
+ if(!root.dataset.sdlWeb2||!window.location.hostname.endsWith('.vercel.app'))return;
+ document.querySelectorAll('a[href]').forEach(a=>{if(a.hasAttribute('download'))return;const dest=localDestination(a.getAttribute('href'));if(dest)a.setAttribute('href',dest)});
+ }
  function ready(){
  function mountAll(){
- if(root.dataset.sdlWeb2==='fanclub'||root.dataset.sdlWeb2==='desafios'||root.dataset.sdlWeb2==='game'){
- const header=document.querySelector('header.top')||(root.dataset.sdlWeb2==='game'?document.querySelector('#menu .actions,.top'):null);
+ normalizeLinks();
+ if(root.dataset.sdlWeb2){
+ const header=document.querySelector('header.top,header.topbar')||(root.dataset.sdlWeb2==='game'?document.querySelector('#menu .actions,.top'):null);
  if(header&&!header.querySelector('.sdl-theme-slot')){
  const host=header.querySelector('.top-actions,.head-actions')||header;
  const slot=document.createElement('div');slot.className='sdl-theme-slot sdl-member-theme-slot';host.append(slot);
@@ -23,7 +38,8 @@
  label.append(caption,select);mount.append(label);
  })}
  mountAll();
- new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches('.sdl-theme-slot,header.top,.top-actions,.head-actions')||n.querySelector('.sdl-theme-slot,header.top,.top-actions,.head-actions')))))mountAll()}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches('.sdl-theme-slot,header.top,header.topbar,.top-actions,.head-actions,a[href]')||n.querySelector('.sdl-theme-slot,header.top,header.topbar,.top-actions,.head-actions,a[href]')))))mountAll()}).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',()=>normalizeLinks(),true);
  }
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply(e.key===null?null:e.newValue,false)});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
