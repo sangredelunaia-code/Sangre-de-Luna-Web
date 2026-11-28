@@ -158,7 +158,7 @@ module.exports=async(req,res)=>{
     if(WEB2_PREVIEW_BRANCH&&key==='home'&&req.query?.admin==='1'){
       if(!html.includes('id="adminApp"')||!html.includes('id="loginForm"'))throw new Error('Missing original administration');
       html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="admin" data-edition="gold">');
-      html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"></head>');
+      html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script></head>');
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');
     res.setHeader('Cache-Control',PRIVATE_PREVIEW?'private, no-store':'public, s-maxage=30, stale-while-revalidate=120');
