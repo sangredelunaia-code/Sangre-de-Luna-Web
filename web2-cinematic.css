@@ -28,3 +28,35 @@ html[data-sdl-web2="tour"] .scene-card,html[data-sdl-web2="mapa"] .legend,html[d
 html[data-sdl-web2="tour"] .scene-card h1{color:var(--sdl-bright);font-family:Georgia,serif}
 html[data-sdl-web2="viaje"] body:before{background:linear-gradient(#07060588,var(--sdl-shadow)),url('/assets/tour-360-dron.webp') center/cover}
 @media(max-width:700px){html[data-sdl-web2] .sdl-editions{font-size:11px}html[data-sdl-web2] .sdl-editions select{min-height:44px;font-size:16px}}
+
+/* V0.15.1 — real managed Tour 360 selection and viewer, scoped to tour. */
+html[data-sdl-web2="tour"] #sdl360App{background:var(--sdl-bg);color:var(--sdl-text)}
+html[data-sdl-web2="tour"] #sdl360App .s360-intro{background:linear-gradient(180deg,#0908074d,var(--sdl-shadow) 86%),var(--s360-cover) center/cover}
+html[data-sdl-web2="tour"] #sdl360App .s360-overlay{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-items:safe center;padding:clamp(18px,4vw,50px);scrollbar-gutter:stable}
+html[data-sdl-web2="tour"] #sdl360App .s360-panel{width:min(1100px,100%);max-height:none;overflow:visible;padding:clamp(16px,3vw,34px);border:1px solid var(--sdl-edge);border-radius:18px;background:linear-gradient(145deg,#090807aa,var(--sdl-shadow));box-shadow:0 24px 100px #0007}
+html[data-sdl-web2="tour"] #sdl360App .s360-panel>img{width:clamp(84px,9vw,128px);filter:drop-shadow(0 0 25px var(--sdl-glow))}
+html[data-sdl-web2="tour"] #sdl360App .s360-panel h2{font-size:clamp(32px,5.2vw,68px);line-height:1.02;letter-spacing:-.025em;color:var(--sdl-bright);margin:12px 0 16px}
+html[data-sdl-web2="tour"] #sdl360App .s360-kicker,html[data-sdl-web2="tour"] #sdl360App .s360-ey,html[data-sdl-web2="tour"] #sdl360App .s360-territory small{color:var(--sdl-accent)}
+html[data-sdl-web2="tour"] #sdl360App .s360-ey:before{background:var(--sdl-accent)}
+html[data-sdl-web2="tour"] #sdl360App .s360-panel>p:not(.s360-kicker),html[data-sdl-web2="tour"] #sdl360App .s360-desc,html[data-sdl-web2="tour"] #sdl360App .s360-territory span,html[data-sdl-web2="tour"] #sdl360App .s360-detail p{color:var(--sdl-muted)}
+html[data-sdl-web2="tour"] #sdl360App .s360-territories{gap:16px;margin:22px 0}
+html[data-sdl-web2="tour"] #sdl360App .s360-territory{min-height:clamp(152px,19vw,230px);border:1px solid var(--sdl-edge);border-radius:12px;background:var(--sdl-deep)}
+html[data-sdl-web2="tour"] #sdl360App .s360-territory.on{border-color:var(--sdl-accent);box-shadow:0 0 26px var(--sdl-glow),inset 0 0 0 1px var(--sdl-accent)}
+html[data-sdl-web2="tour"] #sdl360App .s360-territory:after{background:linear-gradient(180deg,transparent 12%,var(--sdl-shadow))}
+html[data-sdl-web2="tour"] #sdl360App .s360-territory strong{font-size:clamp(19px,2.2vw,28px);color:var(--sdl-bright)}
+html[data-sdl-web2="tour"] #sdl360App .s360-start,html[data-sdl-web2="tour"] #sdl360App .s360-btn.primary{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));border-color:var(--sdl-bright);color:#100c08!important;-webkit-text-fill-color:#100c08!important;font-weight:850;box-shadow:0 4px 24px var(--sdl-glow)}
+html[data-sdl-web2="tour"] #sdl360App .s360-back,html[data-sdl-web2="tour"] #sdl360App .s360-icon,html[data-sdl-web2="tour"] #sdl360App .s360-btn:not(.primary),html[data-sdl-web2="tour"] #sdl360App .s360-close{background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="tour"] #sdl360App .s360-icon.on{border-color:var(--sdl-accent);background:var(--sdl-button)}
+html[data-sdl-web2="tour"] #sdl360App .s360-progress button.on{background:var(--sdl-accent);box-shadow:0 0 17px var(--sdl-glow)}
+html[data-sdl-web2="tour"] #sdl360App .s360-detail{background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge)}
+html[data-sdl-web2="tour"] #sdl360App .s360-title{color:var(--sdl-bright)}
+html[data-sdl-web2="tour"] #sdl360App .s360-review-home{display:inline-flex;align-items:center;gap:8px;color:var(--sdl-bright);text-decoration:none;font-size:12px;letter-spacing:.08em;padding:12px 0}
+html[data-sdl-web2="tour"] #sdl360App .s360-intro-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+html[data-sdl-web2="tour"] .intro{background:linear-gradient(180deg,#09080755,var(--sdl-shadow)),url('/assets/tour-360-dron.webp') center/cover}
+html[data-sdl-web2="tour"] .intro-panel{border:1px solid var(--sdl-edge);border-radius:18px;padding:clamp(18px,3vw,36px);background:var(--sdl-shadow)}
+html[data-sdl-web2="tour"] .intro-panel h2{color:var(--sdl-bright)}
+html[data-sdl-web2="tour"] .intro-tag{color:var(--sdl-accent)}
+html[data-sdl-web2="tour"] .territory.active{border-color:var(--sdl-accent);box-shadow:0 0 24px var(--sdl-glow)}
+html[data-sdl-web2="tour"] #startButton{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));border-color:var(--sdl-bright);color:#100c08!important;-webkit-text-fill-color:#100c08!important}
+@media(max-width:560px){html[data-sdl-web2="tour"] #sdl360App .s360-panel{padding:14px}html[data-sdl-web2="tour"] #sdl360App .s360-territory{min-height:138px}html[data-sdl-web2="tour"] #sdl360App .s360-start{min-width:0;width:100%}}
+@media(max-height:760px){html[data-sdl-web2="tour"] #sdl360App .s360-overlay{align-items:start}}
