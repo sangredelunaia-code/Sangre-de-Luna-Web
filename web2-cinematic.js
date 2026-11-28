@@ -1,4 +1,4 @@
-// V0.15.4 — dynamic theme slots; tested with DOM doubles (not browser).
+// V0.15.5 — tolerate blocked storage access; browser validation pending.
 (function init(document,window,localStorage,MutationObserver){
  const root=document.documentElement,allowed=['gold','silver','royal'],key='sdl-web2-edition-v1';
  const normalize=v=>allowed.includes(v)?v:'gold';
@@ -20,4 +20,4 @@
  }
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply(e.key===null?null:e.newValue,false)});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
-})(document,window,localStorage,MutationObserver);
+})(document,window,(()=>{try{return window.localStorage}catch{return null}})(),MutationObserver);
