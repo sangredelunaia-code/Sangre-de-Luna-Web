@@ -127,3 +127,16 @@ html[data-sdl-web2="fanclub"] #fanMain .manada-challenges :is(.challenge-level,.
 html[data-sdl-web2="fanclub"] #fanMain .manada-challenges :is(.challenge-stat small,.challenge-progress-note,.challenge-card:not(.done) p){color:var(--sdl-muted)}
 html[data-sdl-web2="fanclub"] #fanMain .manada-challenges .challenge-progress i{background:linear-gradient(90deg,var(--sdl-button),var(--sdl-accent),var(--sdl-bright));box-shadow:0 0 15px var(--sdl-glow)}
 @media print{html[data-sdl-web2="fanclub"] #fanMain .fan-credential{background:transparent;box-shadow:none;border:0}}
+
+/* V0.15.7 — Original challenge runner, results and profiles. Preserve correct/error/earned states. */
+html[data-sdl-web2] .manada-challenges :is(.challenge-dashboard,.challenge-profile,.challenge-stat,.challenge-card:not(.done),.challenge-runner,.challenge-runner-q,.challenge-result){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-runner-head,.challenge-runner-actions,.challenge-profile-head,.challenge-score-line){border-color:var(--sdl-edge)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-runner-head h3,.challenge-runner-q h4,.challenge-result-score,.challenge-level,.challenge-stat b){color:var(--sdl-bright)}
+html[data-sdl-web2] .manada-challenges :is(.challenge-progress-note,.challenge-empty-badges,.challenge-stat small,.challenge-runner-head .mini){color:var(--sdl-muted)}
+html[data-sdl-web2] .manada-challenges .challenge-answer{border-color:var(--sdl-edge);background:var(--sdl-deep);color:var(--sdl-text)}
+html[data-sdl-web2] .manada-challenges .challenge-answer:hover{border-color:var(--sdl-accent)}
+html[data-sdl-web2] .manada-challenges .challenge-answer:has(input:checked){border-color:var(--sdl-accent);box-shadow:inset 0 0 0 1px var(--sdl-accent);background:var(--sdl-panel)}
+html[data-sdl-web2] .manada-challenges .challenge-answer input{accent-color:var(--sdl-accent)}
+html[data-sdl-web2] .manada-challenges .challenge-progress i{background:linear-gradient(90deg,var(--sdl-button),var(--sdl-accent),var(--sdl-bright))}
+html[data-sdl-web2] .manada-challenges :is(.challenge-runner-actions,.challenge-card-action) .btn.pri{background:linear-gradient(135deg,var(--sdl-button),var(--sdl-deep));border-color:var(--sdl-accent);color:var(--sdl-bright)}
+@media(max-width:560px){html[data-sdl-web2] .manada-challenges .challenge-answer-grid{grid-template-columns:minmax(0,1fr)}html[data-sdl-web2] .manada-challenges .challenge-runner-actions{flex-wrap:wrap}}
