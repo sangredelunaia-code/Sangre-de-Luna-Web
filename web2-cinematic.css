@@ -173,3 +173,24 @@ html[data-sdl-web2="fanclub"] #fanMain .fan-content:hover{border-color:var(--sdl
 html[data-sdl-web2="fanclub"] #fanMain :is(.fan-session-chip,.fan-code,.fan-print-note){color:var(--sdl-bright)}
 @media(max-width:560px){html[data-sdl-web2="fanclub"] :is(.sdl-ach-panel,.sdl-exp,.sdl-rank){padding:16px}html[data-sdl-web2="fanclub"] :is(.sdl-ach-grid,.sdl-exp-grid,.sdl-manada-cards){grid-template-columns:minmax(0,1fr)}html[data-sdl-web2="fanclub"] .sdl-major-box{max-width:100%;max-height:90dvh}}
 @media(prefers-reduced-motion:reduce){html[data-sdl-web2="fanclub"] :is(.sdl-manada-card,.sdl-ach-toast,.fan-content){animation:none;transition:none}}
+
+/* V0.15.9 — Actual game runtime, common search and original Lykos/media controls. */
+html[data-sdl-web2="game"]{--b:var(--sdl-bg);--p:var(--sdl-panel);--l:var(--sdl-edge);--g:var(--sdl-accent);--t:var(--sdl-text);--m:var(--sdl-muted)}
+html[data-sdl-web2="game"] body{background:radial-gradient(ellipse at 50% 0,var(--sdl-halo),transparent 45%),linear-gradient(var(--sdl-shadow),var(--sdl-bg)),url("https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main/assets/tour-360-dron.webp") center/cover fixed;color:var(--sdl-text)}
+html[data-sdl-web2="game"] :is(.glass,.top,.box,.tbox,.guide,.side,.panel){background-color:var(--sdl-panel);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="game"] :is(.hero h1 em,.ey,.guide b,.brand b,.copy b){color:var(--sdl-bright)}
+html[data-sdl-web2="game"] :is(.lead,.next,.guide p){color:var(--sdl-muted)}
+html[data-sdl-web2="game"] :is(.btn,.stat span,.choice){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="game"] .btn.gold,html[data-sdl-web2="game"] .step{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));border-color:var(--sdl-bright);color:#100c08}
+html[data-sdl-web2="game"] .btn:hover{border-color:var(--sdl-accent)}
+html[data-sdl-web2="game"] #sdlReturn{background:var(--sdl-deep)!important;border-color:var(--sdl-accent)!important;color:var(--sdl-bright)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-body,.sdlg-body){background:var(--sdl-deep)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-title,.sdlg-title){color:var(--sdl-bright)!important}
+html[data-sdl-web2] body :is(#cronistaWidget,#sdlgCronista) :is(.cronista-message,.sdlg-message){border-color:var(--sdl-edge)!important;color:var(--sdl-text)!important}
+html[data-sdl-web2] body :is(.sdl-ux-dialog .sdl-ux-box,.sdl-ux-start .sdl-ux-start-inner,.sdl-ux-dock,.sdl-ux-toast){background:var(--sdl-panel)!important;border-color:var(--sdl-edge)!important;color:var(--sdl-text)!important}
+html[data-sdl-web2] body :is(.sdl-ux-head,.sdl-ux-search,.sdl-ux-result,.sdl-ux-close,.sdl-ux-share,.sdl-ux-resume){background-color:var(--sdl-deep)!important;border-color:var(--sdl-edge)!important;color:var(--sdl-text)!important}
+html[data-sdl-web2] body :is(.sdl-ux-result-main,.sdl-ux-empty){color:var(--sdl-muted)!important}
+html[data-sdl-web2] body .playerbar{background:var(--sdl-shadow)!important;border-color:var(--sdl-edge)!important;color:var(--sdl-text)!important}
+html[data-sdl-web2] body .playerbar :is(button,select){background-color:var(--sdl-panel);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2] body .playerbar input[type=range]{accent-color:var(--sdl-accent)}
+@media(max-width:640px){html[data-sdl-web2="game"] .sdl-member-theme-slot{max-width:100%;margin-block:6px}html[data-sdl-web2="game"] .sdl-editions select{max-width:100%}}
