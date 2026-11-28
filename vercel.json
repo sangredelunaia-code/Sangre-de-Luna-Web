@@ -369,11 +369,11 @@
   "rewrites": [
     {
       "source": "/jugar",
-      "destination": "https://sangre-de-luna-ecos-ciudadela.vercel.app/"
+      "destination": "/game-restored/index.html"
     },
     {
       "source": "/juego",
-      "destination": "https://sangre-de-luna-ecos-ciudadela.vercel.app/"
+      "destination": "/game-restored/index.html"
     },
     {
       "source": "/tienda-privada/productos/bolsas",
