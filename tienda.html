@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head>
+<html lang="es" data-sdl-web2="tienda" data-edition="gold"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050a12"><meta name="robots" content="noindex,follow">
 <meta name="description" content="La Tienda Oficial de Sangre de Luna está tomando forma. Muy pronto llegarán nuevas colecciones del universo lunar.">
@@ -16,7 +16,9 @@ main{position:relative;z-index:1;width:min(800px,92%);padding:45px 10px 35px}img
 .desc{color:var(--soft);font-size:clamp(1rem,2.5vw,1.17rem);max-width:640px;margin:0 auto 35px}.divider{height:1px;max-width:290px;margin:0 auto 20px;background:linear-gradient(90deg,transparent,#6486a4,transparent)}.sub{font-size:.83rem;letter-spacing:.15em;text-transform:uppercase;color:#adc5da;margin:0 0 28px}.button{display:inline-block;text-decoration:none;background:#d8eaf5;color:#051421;font-weight:800;padding:12px 24px;border-radius:99px;transition:transform .18s,background .18s}.button:hover{transform:translateY(-2px);background:#fff}footer{position:relative;z-index:1;color:#8297ab;font-size:.79rem;letter-spacing:.07em;padding:28px 16px}
 @keyframes breathe{50%{box-shadow:0 0 105px #94cdff77;transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.moon{animation:none}.button{transition:none}}
 </style>
-<script src="/store-music-lykos.js" defer></script></head><body><main>
+<script src="/store-music-lykos.js" defer></script><script src="/web2-cinematic.js"></script>
+<link rel="stylesheet" href="/web2-cinematic.css">
+</head><body><main>
 <img src="/assets/logo-oficial.png" alt="Sangre de Luna, logotipo oficial">
 <div class="moon" aria-hidden="true"></div>
 <div class="kicker">Sangre de Luna · Tienda Oficial</div>
@@ -30,7 +32,7 @@ main{position:relative;z-index:1;width:min(800px,92%);padding:45px 10px 35px}img
 <p id="sdl-ship-status" role="status" aria-live="polite" style="font-size:.88rem;margin:12px 0 0;color:#d5e3ef">Consultando disponibilidad preliminar…</p>
 <p style="font-size:.75rem;color:#94aabd;margin-bottom:0">Consulta informativa. No se aceptan pedidos todavía. La disponibilidad definitiva y los costos de envío se verificarán antes de habilitar la compra.</p>
 </section>
-<div class="divider" aria-hidden="true"></div><p class="sub">Próximamente · El legado de la luna</p>
+<div class="sdl-theme-slot" style="margin:0 auto 20px"></div><div class="divider" aria-hidden="true"></div><p class="sub">Próximamente · El legado de la luna</p>
 <a class="button" href="/">Regresar al universo Sangre de Luna</a>
 <script>
 (function(){
