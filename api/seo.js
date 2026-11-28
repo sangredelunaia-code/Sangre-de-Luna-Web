@@ -1,5 +1,6 @@
 const SITE='https://sangredeluna.com';
 const PRIVATE_PREVIEW=process.env.VERCEL_ENV!=='production';
+const WEB2_PREVIEW_BRANCH=PRIVATE_PREVIEW&&process.env.VERCEL_GIT_COMMIT_REF==='web-2-0-redesign';
 const SOURCE_REF=process.env.VERCEL_GIT_COMMIT_SHA||(PRIVATE_PREVIEW?'':'main');
 const RAW=`https://raw.githubusercontent.com/sangredelunaia-code/Sangre-de-Luna-Web/${SOURCE_REF}`;
 const FALLBACK='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@023846677b3a03f60109e50695e2e605cc671976';
@@ -130,12 +131,22 @@ function inject(html,p){
   return html.replace(/<\/head>/i,`${meta}${structured}${focus}</head>`);
 }
 
+const web2Sections=Object.freeze({home:'inicio',personajes:'personajes',historias:'historias',episodios:'episodios',musica:'musica',galeria:'galeria'});
+function web2Entry(html,key){
+  if(!Object.hasOwn(web2Sections,key))throw new Error('Invalid WEB2 route');
+  if(!html.includes('data-edition="gold"')||!html.includes('id="search-results"'))throw new Error('Missing approved WEB2 shell');
+  const section=web2Sections[key];
+  const bootstrap='<script>if(!location.hash.startsWith("#/"))history.replaceState(null,"",location.pathname+location.search+"#/'+section+'");</script>';
+  return html.replace('</head>',bootstrap+'</head>');
+}
+
 module.exports=async(req,res)=>{
   const key=resolveKey(req);
   const p=pages[key];
   if(!p){res.statusCode=404;return res.end('Not found')}
   try{
-    const html=inject(await source(p.file),p);
+    const useWeb2=WEB2_PREVIEW_BRANCH&&Object.hasOwn(web2Sections,key)&&!req.query?.admin;
+    const html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(p.file),p);
     res.setHeader('Content-Type','text/html; charset=utf-8');
     res.setHeader('Cache-Control',PRIVATE_PREVIEW?'private, no-store':'public, s-maxage=30, stale-while-revalidate=120');
     res.setHeader('Vary','Accept-Encoding');
