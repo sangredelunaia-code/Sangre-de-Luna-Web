@@ -26,3 +26,5 @@ html[data-sdl-web2="admin"] #adminApp :is(th,td){border-color:var(--sdl-edge)!im
 html[data-sdl-web2="admin"] #adminApp th{color:var(--sdl-bright)!important}
 html[data-sdl-web2="admin"] #adminApp .progress i{background:linear-gradient(90deg,var(--sdl-accent),var(--sdl-bright))!important}
 @media(max-width:600px){html[data-sdl-web2="admin"] #adminApp .loginbox{max-width:100%;padding:20px}html[data-sdl-web2="admin"] #dashboard #sdlAdminShortcuts{grid-template-columns:minmax(0,1fr)}html[data-sdl-web2="admin"] #adminApp .formgrid{grid-template-columns:minmax(0,1fr)}html[data-sdl-web2="admin"] #adminApp .formgrid .span2{grid-column:1/-1}}
+
+html[data-sdl-web2="admin"] .sdl-image-guide{display:block;margin:8px 0;padding:10px 12px;border:1px solid var(--sdl-edge);border-radius:10px;background:var(--sdl-deep);color:var(--sdl-bright);font:600 .8rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
