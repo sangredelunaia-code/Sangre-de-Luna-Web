@@ -4,10 +4,10 @@
   const isPrivate=path==='/la-manada'||path==='/la-manada.html'||path.startsWith('/la-manada/');
   const requested=path.startsWith('/la-manada/')?path.split('/')[2]:'';
   const valid=new Set(['','credencial','desafios','contenidos','facciones']);
-  const page=valid.has(requested)?requested:'';
+  const page=valid.has(requested)?requested:'';const publicChallenges=path==='/desafios';
   const params=new URLSearchParams(location.search);
   const token=()=>sessionStorage.getItem('sdl_fanclub_token')||'';
-  const goManada=()=>location.assign('/la-manada');
+  const goManada=()=>location.assign(publicChallenges?'/la-manada/desafios':'/la-manada');
   const goAccess=(reason='')=>location.replace('/fanclub'+(reason?`?${reason}`:''));
 
   document.documentElement.classList.add(isPrivate?'sdl-manada-private':'sdl-fanclub-access');
@@ -39,7 +39,7 @@
 
   function accessPage(){
     const main=document.getElementById('fanMain');if(!main)return;
-    [...main.children].forEach(s=>{if(s.id!=='acceso'&&!s.classList.contains('manada-hero'))s.classList.add('sdl-route-hidden')});
+    [...main.children].forEach(s=>{if(s.id!=='acceso'&&!s.classList.contains('manada-hero')&&!(publicChallenges&&s.id==='desafios'))s.classList.add('sdl-route-hidden')});
     document.getElementById('fanCredential')?.classList.add('sdl-route-hidden');
     const title=document.querySelector('.manada-hero h2'),copy=document.querySelector('.manada-hero .hero-copy p');
     if(title)title.innerHTML='FAN <span>CLUB</span>';if(copy)copy.textContent='Regístrate o inicia sesión para cruzar las puertas de La Manada. Tu credencial, desafíos, facciones y contenido exclusivo están dentro de una zona privada independiente.';
@@ -85,8 +85,8 @@
   function privateArea(){
     if(!token()){goAccess('acceso=miembro');return}document.body.classList.remove('locked');document.getElementById('portal')?.classList.add('hidden');
     const main=document.getElementById('fanMain');if(!main)return;document.getElementById('acceso')?.classList.add('sdl-route-hidden');
-    const hero=document.querySelector('.manada-hero'),cred=credentialSection(main),factions=document.getElementById('fanFactions')?.closest('.section'),challenges=document.getElementById('fanTrivia')?.closest('.section'),content=document.getElementById('zona');if(challenges)challenges.id='desafios';
-    [cred,factions,challenges,content].filter(Boolean).forEach(s=>s.classList.add('sdl-route-hidden'));
+    const hero=document.querySelector('.manada-hero'),cred=credentialSection(main),factions=document.getElementById('fanFactions')?.closest('.section'),challenges=document.getElementById('fanTrivia')?.closest('.section'),content=document.getElementById('zona');if(challenges)challenges.id='actividades-manada';
+    [cred,factions,challenges,content].filter(Boolean).forEach(s=>s.classList.add('sdl-route-hidden'));const syncChallenges=()=>{const section=document.querySelector('.manada-challenges');if(section)section.classList.toggle('sdl-route-hidden',page!=='desafios')};new MutationObserver(syncChallenges).observe(main,{childList:true});syncChallenges();
     const brand=document.querySelector('.brand div');if(brand)brand.innerHTML='<b>La Manada</b><small>ZONA PRIVADA DEL FAN CLUB</small>';
     const top=document.getElementById('topMember');if(top){top.textContent='🐺 LA MANADA';top.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();goManada()},true)}
     const heroTitle=document.querySelector('.manada-hero h2'),heroText=document.querySelector('.manada-hero .hero-copy p'),toolbar=document.querySelector('.manada-hero .toolbar');if(toolbar)toolbar.innerHTML='<a class="btn pri" href="/la-manada">CENTRO DE LA MANADA</a><a class="btn ghost" href="/">SITIO PRINCIPAL</a>';
@@ -97,6 +97,6 @@
     document.addEventListener('click',e=>{if(e.target?.id==='fanLogout')setTimeout(()=>goAccess('sesion=cerrada'),120)},true);setInterval(()=>{if(!token())goAccess('sesion=expirada')},1200);
   }
 
-  function boot(){if(isPrivate){privateArea();return}accessPage();bindAccess();const main=document.getElementById('fanMain');if(main)new MutationObserver(accessPage).observe(main,{childList:true,subtree:false});if(params.get('acceso')==='miembro'||params.has('sesion'))setTimeout(revealAccess,120)}
+  function boot(){if(isPrivate){privateArea();return}accessPage();bindAccess();const main=document.getElementById('fanMain');if(main)new MutationObserver(accessPage).observe(main,{childList:true,subtree:false});if(params.get('acceso')==='miembro'||params.has('sesion')||['#fanMemberCard','#fanJoinCard'].includes(location.hash)){setTimeout(()=>{revealAccess();if(location.hash==='#fanJoinCard')document.getElementById('fanJoinCard')?.scrollIntoView({block:'start'})},120)}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
