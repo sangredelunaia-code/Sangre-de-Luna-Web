@@ -3,7 +3,7 @@
 'use strict';
 const ratios={'16:9':[1920,1080],'1:1':[1080,1080],'9:16':[1080,1920]};
 const fields={
- epCoverFile:{size:[1920,1080],ratio:'16:9',note:'Portada de episodio. JPG, PNG o WebP; máximo 20 MB según el formulario existente.'},
+ epCoverFile:{size:[1920,1080],ratio:'16:9',note:'Portada de episodio. JPG, PNG o WebP; máximo 15 MB en el almacenamiento de galería.'},
  chFile:{size:[1200,1800],ratio:'2:3',note:'Retrato de personaje. Mantén rostro y detalles importantes en el centro.'},
  gaFile:{format:'gaFormat',note:'Arte de galería. Selecciona primero el formato.'},
  popFile:{format:'popFormat',note:'Promoción. Mantén texto y logotipos dentro del margen seguro.'},
