@@ -96,7 +96,7 @@
     document.head.appendChild(s);
   };
 
-  const loadTourManager=()=>{if(window.__SDL_TOUR360_MANAGER__||document.querySelector('script[data-sdl360-manager]'))return;const s=document.createElement('script');s.src=`${CDN}/tour360-manager.js?v=20260816`;s.defer=true;s.dataset.sdl360Manager='1';document.head.appendChild(s)};
+  const loadTourManager=()=>{if(window.__SDL_TOUR360_MANAGER__||document.querySelector('script[data-sdl360-manager]'))return;const s=document.createElement('script');s.src='/tour360-manager.js?v=web2-admin-20261129';s.defer=true;s.dataset.sdl360Manager='1';document.head.appendChild(s)};
   const loadPasswordRecovery=()=>{if(window.__SDL_FAN_PASSWORD_RECOVERY__||document.querySelector('script[data-sdl-password-recovery]'))return;const s=document.createElement('script');s.src=`${PASSWORD_RECOVERY}?v=20260817-3`;s.defer=true;s.dataset.sdlPasswordRecovery='1';document.head.appendChild(s)};
   const loadAdminWelcome=()=>{if(window.__SDL_FAN_ADMIN_WELCOME__||document.querySelector('script[data-sdl-admin-welcome]'))return;const s=document.createElement('script');s.src=`${ADMIN_WELCOME}?v=20260817-1`;s.defer=true;s.dataset.sdlAdminWelcome='1';document.head.appendChild(s)};
   const loadAchievements=()=>{if(window.__SDL_FAN_ACHIEVEMENTS__||document.querySelector('script[data-sdl-achievements]'))return;const s=document.createElement('script');s.src=`${CDN}/fanclub-achievements.js?v=20260816-1`;s.defer=true;s.dataset.sdlAchievements='1';document.head.appendChild(s)};
