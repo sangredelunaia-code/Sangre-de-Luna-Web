@@ -35,7 +35,7 @@ const pathAliases={
   '/tour':'tour','/tour.html':'tour','/viaje':'viaje','/viaje.html':'viaje'
 };
 
-const cache=new Map();
+const cache=new Map(),pendingSources=new Map();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot',"'":'&#39;'}[c]));
 
 async function fetchText(url,timeout=2800){
@@ -49,14 +49,12 @@ async function fetchText(url,timeout=2800){
 }
 
 async function source(file){
-  if(!SOURCE_REF)throw new Error('Missing preview commit SHA');
-  const hit=cache.get(file);
-  if(hit&&Date.now()-hit.at<30*1000)return hit.html;
-  let html;
-  try{html=await fetchText(`${RAW}/${file}`,2800)}
-  catch(err){if(PRIVATE_PREVIEW)throw err;console.warn('SEO raw fallback:',file,err?.message||err);html=await fetchText(`${FALLBACK}/${file}`,3500)}
-  cache.set(file,{html,at:Date.now()});
-  return html;
+  if(!SOURCE_REF||(PRIVATE_PREVIEW&&!/^[0-9a-f]{40}$/i.test(SOURCE_REF)))throw new Error('Missing preview commit SHA');
+  const ttl=/^[0-9a-f]{40}$/i.test(SOURCE_REF)?300000:30000,hit=cache.get(file);
+  if(hit&&Date.now()-hit.at<ttl)return hit.html;
+  if(pendingSources.has(file))return pendingSources.get(file);
+  const task=(async()=>{let html;try{html=await fetchText(`${RAW}/${file}`,2800)}catch(err){if(PRIVATE_PREVIEW)throw err;console.warn('SEO raw fallback:',file);html=await fetchText(`${FALLBACK}/${file}`,3500)}if(!/<html\b/i.test(html)||!/<\/head>/i.test(html))throw Error('Invalid HTML source');cache.set(file,{html,at:Date.now()});return html})();
+  pendingSources.set(file,task);try{return await task}finally{pendingSources.delete(file)}
 }
 
 function resolveKey(req){
@@ -149,6 +147,7 @@ function themeChallenges(html){
 }
 
 module.exports=async(req,res)=>{
+  if(!['GET','HEAD'].includes(req.method||'GET')){res.setHeader('Allow','GET, HEAD');res.setHeader('Cache-Control','no-store');res.statusCode=405;return res.end('Method not allowed')}
   const key=resolveKey(req);
   const p=pages[key];
   if(!p){res.statusCode=404;return res.end('Not found')}
@@ -163,12 +162,14 @@ module.exports=async(req,res)=>{
       html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script></head>');
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    res.setHeader('Cache-Control',PRIVATE_PREVIEW?'private, no-store':'public, s-maxage=30, stale-while-revalidate=120');
+    const privateResponse=PRIVATE_PREVIEW||!!req.query?.admin||!!req.query?.recovery;
+    res.setHeader('Cache-Control',privateResponse?'private, no-store, max-age=0':'public, s-maxage=30, stale-while-revalidate=120');
+    if(privateResponse)res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Vary','Accept-Encoding');
     res.setHeader('Link',`<${SITE}${p.path==='/'?'':p.path}>; rel="canonical"`);
-    res.setHeader('X-Robots-Tag',PRIVATE_PREVIEW||req.query?.admin==='1'?'noindex, nofollow, nosnippet':'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    res.setHeader('X-Robots-Tag',privateResponse?'noindex, nofollow, nosnippet':'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     res.statusCode=200;
-    return res.end(html);
+    return res.end(req.method==='HEAD'?undefined:html);
   }catch(err){
     console.error('SEO gateway:',key,err?.message||err);
     res.statusCode=502;
