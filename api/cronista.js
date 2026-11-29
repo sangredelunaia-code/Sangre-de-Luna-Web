@@ -3,10 +3,11 @@ const SITE_CONFIG_URL = 'https://huvramoqtrorcoywipvm.supabase.co/functions/v1/s
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5.6-luna';
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 12;
+const RATE_BUCKET_LIMIT=4000;let lastPrune=0;
 const rateBuckets = globalThis.__sdlCronistaRateBuckets || new Map();
 globalThis.__sdlCronistaRateBuckets = rateBuckets;
 
-let officialContextCache = { expiresAt: 0, value: '' };
+let officialContextCache = { expiresAt: 0, value: '' }, contextPending=null;
 
 function cleanText(value, maxLength) {
   return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
@@ -23,14 +24,16 @@ function isSameOrigin(req) {
   if (!origin) return true;
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   try {
-    return new URL(origin).host === host;
+    const u=new URL(origin);return u.protocol==='https:'&&u.host===host;
   } catch {
     return false;
   }
 }
 function withinRateLimit(req) {
   const now = Date.now();
+  if(now-lastPrune>60000||rateBuckets.size>=RATE_BUCKET_LIMIT){for(const [k,v] of rateBuckets)if(v.resetAt<=now)rateBuckets.delete(k);lastPrune=now;}
   const key = clientIp(req);
+  if(!rateBuckets.has(key)&&rateBuckets.size>=RATE_BUCKET_LIMIT)return false;
   const current = rateBuckets.get(key);
   if (!current || current.resetAt <= now) {
     rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
@@ -46,8 +49,9 @@ async function fetchTable(baseUrl, apiKey, table, select, order = '') {
   url.searchParams.set('select', select);
   url.searchParams.set('is_published', 'eq.true');
   if (order) url.searchParams.set('order', order);
+  url.searchParams.set('limit','250');
   const response = await fetch(url, {
-    headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+    headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },signal:AbortSignal.timeout(4500),
   });
   if (!response.ok) throw new Error(`No se pudo consultar ${table}.`);
   return response.json();
@@ -84,7 +88,8 @@ async function getOfficialContext() {
   if (officialContextCache.expiresAt > Date.now() && officialContextCache.value) {
     return officialContextCache.value;
   }
-  const configResponse = await fetch(SITE_CONFIG_URL, { cache: 'no-store' });
+  if(contextPending)return contextPending;
+  contextPending=(async()=>{const configResponse = await fetch(SITE_CONFIG_URL, { cache: 'no-store',signal:AbortSignal.timeout(3500) });
   if (!configResponse.ok) throw new Error('No se pudo abrir el archivo de la Ciudadela.');
   const config = await configResponse.json();
   const [characters, stories, episodes, tracks] = await Promise.all([
@@ -95,7 +100,7 @@ async function getOfficialContext() {
   ]);
   const value = buildOfficialContext({ characters, stories, episodes, tracks });
   officialContextCache = { value, expiresAt: Date.now() + 5 * 60 * 1000 };
-  return value;
+  return value;})();try{return await contextPending}finally{contextPending=null}
 }
 
 function extractOutputText(response) {
@@ -113,10 +118,10 @@ function navigationFor(message) {
   if (/unirme|fan\s*club|manada|registro/.test(text)) return { href: '/fanclub.html', label: 'UNIRME A LA MANADA' };
   if (/mapa|territorio|tierras/.test(text)) return { href: '/mapa', label: 'ABRIR MAPA DE LAS TIERRAS' };
   if (/tour|recorrido|ciudadela|explorar/.test(text)) return { href: '/tour', label: 'INICIAR RECORRIDO 360°' };
-  if (/personaje|qui[eé]n es|biograf/.test(text)) return { href: '#personajes', label: 'VER PERSONAJES' };
-  if (/historia|temporada|cap[ií]tulo|leer/.test(text)) return { href: '#historias', label: 'VER HISTORIAS' };
-  if (/episodio|video|ver cap/.test(text)) return { href: '#episodios', label: 'VER EPISODIOS' };
-  if (/m[uú]sica|canci[oó]n|tema|audio/.test(text)) return { href: '#musica', label: 'ESCUCHAR MÚSICA' };
+  if (/personaje|qui[eé]n es|biograf/.test(text)) return { href: '/personajes', label: 'VER PERSONAJES' };
+  if (/historia|temporada|cap[ií]tulo|leer/.test(text)) return { href: '/historias', label: 'VER HISTORIAS' };
+  if (/episodio|video|ver cap/.test(text)) return { href: '/episodios', label: 'VER EPISODIOS' };
+  if (/m[uú]sica|canci[oó]n|tema|audio/.test(text)) return { href: '/musica', label: 'ESCUCHAR MÚSICA' };
   return null;
 }
 
@@ -124,12 +129,14 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
+  if (req.method !== 'POST'){res.setHeader('Allow','POST');return res.status(405).json({ error: 'Método no permitido.' });}
+  if(Number(req.headers['content-length']||0)>32768)return res.status(413).json({error:'La consulta supera el tamaño permitido.'});
   if (!isSameOrigin(req)) return res.status(403).json({ error: 'Origen no autorizado.' });
   if (process.env.CRONISTA_FREE_MODE !== 'false') {
     return res.status(503).json({ error: 'El Guardián está funcionando en modo gratuito desde el archivo del sitio.' });
   }
   if (!withinRateLimit(req)) {
+    res.setHeader('Retry-After','600');
     return res.status(429).json({ error: 'El Guardián necesita unos minutos antes de continuar.' });
   }
   if (!process.env.OPENAI_API_KEY) {
@@ -137,7 +144,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const message = cleanText(req.body?.message, 600);
+    if(!req.body||typeof req.body!=='object'||Array.isArray(req.body)||typeof req.body.message!=='string')return res.status(400).json({error:'Consulta no válida.'});
+    const message = cleanText(req.body.message, 600);
     const spoilers = req.body?.spoilers === true;
     const history = Array.isArray(req.body?.history)
       ? req.body.history
@@ -180,7 +188,7 @@ ${officialContext}
 `;
 
     const openAIResponse = await fetch(OPENAI_URL, {
-      method: 'POST',
+      method: 'POST',signal:AbortSignal.timeout(18000),
       headers: {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
         'Content-Type': 'application/json',
