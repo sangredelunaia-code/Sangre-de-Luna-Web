@@ -10,7 +10,7 @@ html[data-sdl-web2] .sdl-editions select{color:var(--sdl-text);background:var(--
 html[data-sdl-web2] .sdl-editions option{background:var(--sdl-deep);color:var(--sdl-text)}
 html[data-sdl-web2="libro"] body,html[data-sdl-web2="saga"] body,html[data-sdl-web2="universo"] body,html[data-sdl-web2="tienda"] body{background:radial-gradient(ellipse at 48% 0,var(--sdl-halo),transparent 55%),var(--sdl-bg)}
 html[data-sdl-web2="libro"] .book,html[data-sdl-web2] .saga-card,html[data-sdl-web2] .saga-summary,html[data-sdl-web2] .universe-glossary details{background:linear-gradient(135deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge);box-shadow:0 18px 45px #0004}
-html[data-sdl-web2] .saga-hero{background:linear-gradient(90deg,var(--sdl-shadow),#09080745),url('/assets/tour-360-dron.webp') center/cover;border-color:var(--sdl-edge);padding-block:clamp(55px,8vw,115px)}
+html[data-sdl-web2] .saga-hero{background:linear-gradient(90deg,var(--sdl-shadow),#09080745),url('/brand/web2-city-v1.webp') center/cover;border-color:var(--sdl-edge);padding-block:clamp(55px,8vw,115px)}
 html[data-sdl-web2] .saga-section{border-color:var(--sdl-edge)}
 html[data-sdl-web2] .saga-ey,html[data-sdl-web2] .saga-number,html[data-sdl-web2] .eyebrow,html[data-sdl-web2] .kicker{color:var(--sdl-accent)}
 html[data-sdl-web2] .saga-hero h1,html[data-sdl-web2="libro"] h1,html[data-sdl-web2="tienda"] h1,html[data-sdl-web2="viaje"] h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;color:var(--sdl-bright)}
@@ -26,7 +26,7 @@ html[data-sdl-web2="mapa"] .world{background:radial-gradient(ellipse at 50% 20%,
 html[data-sdl-web2="mapa"] .return,html[data-sdl-web2="mapa"] .icon-btn,html[data-sdl-web2="tour"] .return,html[data-sdl-web2="tour"] .control,html[data-sdl-web2="viaje"] .back,html[data-sdl-web2="viaje"] .voice{background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-text)}
 html[data-sdl-web2="tour"] .scene-card,html[data-sdl-web2="mapa"] .legend,html[data-sdl-web2="viaje"] .panel,html[data-sdl-web2="viaje"] .quiz,html[data-sdl-web2="viaje"] .rank-card{background:var(--sdl-panel);border-color:var(--sdl-edge)}
 html[data-sdl-web2="tour"] .scene-card h1{color:var(--sdl-bright);font-family:Georgia,serif}
-html[data-sdl-web2="viaje"] body:before{background:linear-gradient(#07060588,var(--sdl-shadow)),url('/assets/tour-360-dron.webp') center/cover}
+html[data-sdl-web2="viaje"] body:before{background:linear-gradient(#07060588,var(--sdl-shadow)),url('/brand/web2-city-v1.webp') center/cover}
 @media(max-width:700px){html[data-sdl-web2] .sdl-editions{font-size:11px}html[data-sdl-web2] .sdl-editions select{min-height:44px;font-size:16px}}
 
 /* V0.15.1 — real managed Tour 360 selection and viewer, scoped to tour. */
@@ -52,7 +52,7 @@ html[data-sdl-web2="tour"] #sdl360App .s360-detail{background:linear-gradient(14
 html[data-sdl-web2="tour"] #sdl360App .s360-title{color:var(--sdl-bright)}
 html[data-sdl-web2="tour"] #sdl360App .s360-review-home{display:inline-flex;align-items:center;gap:8px;color:var(--sdl-bright);text-decoration:none;font-size:12px;letter-spacing:.08em;padding:12px 0}
 html[data-sdl-web2="tour"] #sdl360App .s360-intro-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px}
-html[data-sdl-web2="tour"] .intro{background:linear-gradient(180deg,#09080755,var(--sdl-shadow)),url('/assets/tour-360-dron.webp') center/cover}
+html[data-sdl-web2="tour"] .intro{background:linear-gradient(180deg,#09080755,var(--sdl-shadow)),url('/brand/web2-city-v1.webp') center/cover}
 html[data-sdl-web2="tour"] .intro-panel{border:1px solid var(--sdl-edge);border-radius:18px;padding:clamp(18px,3vw,36px);background:var(--sdl-shadow)}
 html[data-sdl-web2="tour"] .intro-panel h2{color:var(--sdl-bright)}
 html[data-sdl-web2="tour"] .intro-tag{color:var(--sdl-accent)}
@@ -194,3 +194,8 @@ html[data-sdl-web2] body .playerbar{background:var(--sdl-shadow)!important;borde
 html[data-sdl-web2] body .playerbar :is(button,select){background-color:var(--sdl-panel);border-color:var(--sdl-edge);color:var(--sdl-text)}
 html[data-sdl-web2] body .playerbar input[type=range]{accent-color:var(--sdl-accent)}
 @media(max-width:640px){html[data-sdl-web2="game"] .sdl-member-theme-slot{max-width:100%;margin-block:6px}html[data-sdl-web2="game"] .sdl-editions select{max-width:100%}}
+
+/* WEB 2.0 official identity — preserve faction emblems and content artwork. */
+html[data-sdl-web2] :is(.brand img,.intro-logo,img[data-sdl-brand="official"]){object-fit:contain;filter:none}
+html[data-sdl-web2] :is(.brand,.sdl-editions){flex-shrink:0}
+html[data-sdl-web2] .brand img{max-width:100%;height:auto}
