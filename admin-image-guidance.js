@@ -10,10 +10,13 @@ const fields={
  episodeFeatureFile:{size:[2480,660],ratio:'3.76:1',note:'Portada panorámica de episodios.'},
  episodePageHeaderFile:{size:[2560,630],ratio:'≈ 4:1',note:'Fondo superior; puede recortarse en móviles.'},
  sdlBookFile:{size:[1600,2400],ratio:'2:3',note:'Portada vertical del libro; no es una plantilla de impresión.'},
+ faEmblemFile:{size:[1080,1080],ratio:'1:1',note:'Emblema de facción. PNG transparente recomendado.'},
+ fcImageFile:{size:[1920,1080],ratio:'16:9',note:'Imagen de publicación del Fan Club; conserva el contenido dentro de la zona segura.'},
+ fcContentFile:{size:[1920,1080],ratio:'16:9',note:'Si el recurso es una imagen, usa esta proporción como referencia; los demás archivos conservan su formato.'},
  s360TCover:{size:[1920,1080],ratio:'16:9',note:'Portada de territorio.'},
  s360SPano:{size:[4096,2048],ratio:'2:1',note:'Panorama equirectangular de 360°. Evita bordes y textos sobre la unión.'}
 };
-function spec(input){const c=fields[input.id];if(c){if(!c.format)return c;const r=document.getElementById(c.format)?.value||'16:9';return {...c,size:ratios[r]||ratios['16:9'],ratio:ratios[r]?r:'16:9'}}return null}
+function spec(input){const c=fields[input.id];if(c){if(!c.format)return c;const r=document.getElementById(c.format)?.value||'16:9';return {...c,size:ratios[r]||ratios['16:9'],ratio:ratios[r]?r:'16:9'}}const hint=(input.id+' '+(input.name||'')+' '+(input.closest('.fld')?.querySelector('label')?.textContent||'')).toLowerCase();if(/logo|emblem|escudo|avatar|icono/.test(hint))return {size:[1080,1080],ratio:'1:1',note:'Referencia para emblema o icono. Conserva proporción original y transparencia.'};if(/portrait|retrato|personaje/.test(hint))return {size:[1200,1800],ratio:'2:3',note:'Referencia para retratos.'};if(/panoram|360/.test(hint))return {size:[4096,2048],ratio:'2:1',note:'Referencia para panorama equirectangular.'};return {size:[1920,1080],ratio:'16:9',note:'Referencia general para imágenes. Si este campo admite otros formatos, conserva su proporción original.'}}
 let counter=0;
 const selections=new WeakMap();
 const pending=new WeakMap();
@@ -30,7 +33,7 @@ function updateSelection(input,tip){
 async function inspect(input,tip){
  const token={};pending.set(input,token);
  const file=input.files?.[0];selections.delete(input);tip.textContent='';
- if(!file)return;
+ if(!file)return;if(file.type&&!file.type.startsWith('image/')){tip.textContent='Archivo no gráfico: no se aplica la recomendación de dimensiones.';return}
  tip.textContent='Comprobando dimensiones…';
  let url;
  try{
@@ -48,7 +51,7 @@ async function inspect(input,tip){
 function mount(){
  document.querySelectorAll('input[type="file"][accept*="image"]').forEach(input=>{
   if(input.closest('#sdlWelcomeEditor'))return; // Welcome has its own upload guidance and preview.
-  const c=spec(input);let tip=input.nextElementSibling;
+  if(!input.closest('#adminApp'))return;const c=spec(input);let tip=input.nextElementSibling;
   if(!tip?.classList.contains('sdl-image-guide')){
     tip=document.createElement('div');tip.className='sdl-image-guide';tip.id='sdl-image-guide-'+(++counter);
     input.after(tip);input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),tip.id].filter(Boolean).join(' '));
