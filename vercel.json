@@ -15,20 +15,23 @@
   },
   "redirects": [
     {
-      "source": "/admin",
-      "destination": "/api/seo?route=home&admin=1",
+      "source": "/legacy-index.html",
+      "destination": "/admin",
       "permanent": false
     },
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "admin",
-          "value": "1"
-        }
-      ],
-      "destination": "/api/seo?route=home&admin=1",
+      "source": "/legacy-index",
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/web2-concept.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/web2-concept",
+      "destination": "/",
       "permanent": false
     },
     {
@@ -496,6 +499,21 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/seo?route=home&admin=1"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "admin",
+          "value": "1"
+        }
+      ],
+      "destination": "/api/seo?route=home&admin=1"
+    },
     {
       "source": "/tienda-privada/productos/bolsas",
       "destination": "/api/tienda-preview?view=tipo-bolsas"
