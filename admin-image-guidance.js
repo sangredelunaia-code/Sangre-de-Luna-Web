@@ -15,8 +15,39 @@ const fields={
 };
 function spec(input){const c=fields[input.id];if(c){if(!c.format)return c;const r=document.getElementById(c.format)?.value||'16:9';return {...c,size:ratios[r]||ratios['16:9'],ratio:ratios[r]?r:'16:9'}}return null}
 let counter=0;
+const selections=new WeakMap();
+const pending=new WeakMap();
+function updateSelection(input,tip){
+ const c=spec(input),value=selections.get(input);
+ if(!value){tip.textContent='';return}
+ if(value.error){tip.textContent=value.error;return}
+ const ratio=value.width/value.height,expected=c?.size?.[0]/c?.size?.[1];
+ const warnings=[];
+ if(expected&&Math.abs(ratio/expected-1)>.12)warnings.push('La proporción difiere de la recomendada; revisa el recorte.');
+ if(c?.size&&(value.width<c.size[0]*.75||value.height<c.size[1]*.75))warnings.push('Resolución inferior a la recomendada; puede perder nitidez.');
+ tip.textContent='Imagen seleccionada: '+value.width+' × '+value.height+' px · '+(value.bytes/1048576).toFixed(2)+' MB. '+(warnings.join(' ')||'Proporción y resolución sin advertencias.');
+}
+async function inspect(input,tip){
+ const token={};pending.set(input,token);
+ const file=input.files?.[0];selections.delete(input);tip.textContent='';
+ if(!file)return;
+ tip.textContent='Comprobando dimensiones…';
+ let url;
+ try{
+  url=URL.createObjectURL(file);
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+  if(pending.get(input)!==token)return;
+  if(!img.naturalWidth||!img.naturalHeight)throw Error('Imagen inválida');
+  selections.set(input,{width:img.naturalWidth,height:img.naturalHeight,bytes:file.size});
+ }catch{if(pending.get(input)===token)selections.set(input,{error:'No se pudieron leer las dimensiones. Comprueba el formato del archivo.'})}
+ finally{if(url)URL.revokeObjectURL(url)}
+ if(pending.get(input)===token)updateSelection(input,tip);
+}
+
 function mount(){
  document.querySelectorAll('input[type="file"][accept*="image"]').forEach(input=>{
+  if(input.closest('#sdlWelcomeEditor'))return; // Welcome has its own upload guidance and preview.
   const c=spec(input);let tip=input.nextElementSibling;
   if(!tip?.classList.contains('sdl-image-guide')){
     tip=document.createElement('div');tip.className='sdl-image-guide';tip.id='sdl-image-guide-'+(++counter);
@@ -24,6 +55,14 @@ function mount(){
   }
   const text=c?'Tamaño recomendado: '+c.size.join(' × ')+' px · '+c.ratio+'. '+c.note:'Tamaño pendiente de definir para este espacio. Verifica su proporción antes de publicar.';
   if(tip.textContent!==text)tip.textContent=text;
+  if(!c)return;
+  let detail=tip.nextElementSibling;
+  if(!detail?.classList.contains('sdl-image-selection')){
+    detail=document.createElement('small');detail.className='sdl-image-selection';detail.id=tip.id+'-selection';detail.setAttribute('role','status');detail.style.display='block';tip.after(detail);
+    input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),detail.id].filter(Boolean).join(' '));
+    input.addEventListener('change',()=>inspect(input,detail));
+  }
+  if(!pending.has(input)||selections.has(input))updateSelection(input,detail);
  });
 }
 function ready(){mount();document.addEventListener('change',e=>{if(['gaFormat','popFormat'].includes(e.target.id))mount()});let queued=false;new MutationObserver(records=>{if(queued||!records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&!n.classList.contains('sdl-image-guide'))))return;queued=true;requestAnimationFrame(()=>{queued=false;mount()})}).observe(document.body,{childList:true,subtree:true})}
