@@ -10,6 +10,7 @@ const fields={
  episodeFeatureFile:{size:[2480,660],ratio:'3.76:1',note:'Portada panorámica de episodios.'},
  episodePageHeaderFile:{size:[2560,630],ratio:'≈ 4:1',note:'Fondo superior; puede recortarse en móviles.'},
  sdlBookFile:{size:[1600,2400],ratio:'2:3',note:'Portada vertical del libro; no es una plantilla de impresión.'},
+ fanNewsletterFile:{size:[1080,1350],ratio:'4:5',note:'Imagen de newsletter. Texto legible en móvil; conserva margen seguro.'},
  faEmblemFile:{size:[1080,1080],ratio:'1:1',note:'Emblema de facción. PNG transparente recomendado.'},
  fcImageFile:{size:[1920,1080],ratio:'16:9',note:'Imagen de publicación del Fan Club; conserva el contenido dentro de la zona segura.'},
  fcContentFile:{size:[1920,1080],ratio:'16:9',note:'Si el recurso es una imagen, usa esta proporción como referencia; los demás archivos conservan su formato.'},
