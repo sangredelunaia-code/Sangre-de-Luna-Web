@@ -16,7 +16,7 @@ async function ready(){
  const q=new URLSearchParams(location.search),preview=q.get('welcome-preview')==='1';if(q.has('admin')||!['/','/index.html','/web2-concept.html','/web2-concept'].includes(location.pathname)||!['','#/inicio','#inicio'].includes(location.hash))return;const c=preview?readDraft():await readPublished();
  const today=new Date().toLocaleDateString('en-CA');let sessionSeen=false,daySeen=false;
  try{sessionSeen=sessionStorage.getItem(seenKey)==='1';daySeen=localStorage.getItem(seenKey+'-day')===today}catch{}
- if(!shouldShow(c,{path:location.pathname,hash:location.hash,admin:q.has('admin'),preview,sessionSeen,daySeen}))return;
+ if(window.SDLWelcomeGateExpired||!shouldShow(c,{path:location.pathname,hash:location.hash,admin:q.has('admin'),preview,sessionSeen,daySeen}))return;
  const dialog=document.createElement('dialog');dialog.className='sdl-welcome';dialog.setAttribute('aria-label','Bienvenida a Sangre de Luna');if(!c.animation)dialog.classList.add('sdl-welcome-still');
  dialog.innerHTML='<picture class="sdl-welcome-bg"><source media="(max-width:600px)"><img alt=""></picture><div class="sdl-welcome-shade"></div><div class="sdl-welcome-particles" aria-hidden="true"></div><div class="sdl-welcome-content"><img class="sdl-welcome-logo" alt="Sangre de Luna"><p class="sdl-welcome-phrase"></p><button class="sdl-welcome-enter" type="button" autofocus></button><div class="sdl-welcome-options"><button type="button" class="sdl-welcome-sound" hidden>Activar música</button></div></div>';
  const $=s=>dialog.querySelector(s),bg=$('.sdl-welcome-bg img'),source=$('source');bg.src=c.background;if(c.mobile)source.srcset=c.mobile;else source.remove();$('.sdl-welcome-logo').src=c.logo;$('.sdl-welcome-phrase').textContent=c.phrase;$('.sdl-welcome-enter').textContent=c.button;
@@ -40,5 +40,6 @@ async function ready(){
  document.documentElement.classList.add('sdl-welcome-open');if(!preview)try{sessionStorage.setItem(seenKey,'1');localStorage.setItem(seenKey+'-day',today)}catch{}
  // Entry requires an explicit action; no automatic countdown.
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
+function startWelcome(){Promise.resolve().then(ready).catch(err=>console.warn('Welcome initialization:',err)).finally(()=>{document.documentElement.classList.remove('sdl-welcome-pending');window.SDLWelcomeGateDone=true;});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startWelcome,{once:true});else startWelcome();
 })();
