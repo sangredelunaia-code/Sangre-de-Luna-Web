@@ -26,6 +26,18 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "missing": [
+        {
+          "type": "query",
+          "key": "admin",
+          "value": "1"
+        }
+      ],
+      "destination": "/proximamente-web2",
+      "permanent": false
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
@@ -443,17 +455,6 @@
     {
       "source": "/assets/:path*",
       "destination": "https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main/assets/:path*"
-    },
-    {
-      "source": "/",
-      "missing": [
-        {
-          "type": "query",
-          "key": "admin",
-          "value": "1"
-        }
-      ],
-      "destination": "/proximamente-web2.html"
     },
     {
       "source": "/",
