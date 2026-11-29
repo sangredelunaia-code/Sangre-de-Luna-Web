@@ -1,4 +1,4 @@
-/* Cinematic Welcome 2.0 — shared configuration and runtime. No production writes. */
+/* Cinematic Welcome 2.0 — published configuration and local draft preview. */
 (()=>{
 'use strict';
 const defaults=Object.freeze({enabled:true,frequency:'session',fadeDuration:0.7,phrase:'Cuando la luna recuerda la sangre, los reinos despiertan.',button:'Acceder al ecosistema',background:"/brand/web2-city-v1.webp",mobile:'',logo:"/brand/web2-logo-v1.webp",video:'',music:'',particles:true,animation:true,campaign:false});
@@ -9,10 +9,11 @@ function normalize(raw){const r=raw&&typeof raw==='object'?raw:{};const result={
 function readDraft(){try{return normalize(JSON.parse(localStorage.getItem(draftKey)||'null'))}catch{return normalize(null)}}
 function writeDraft(value){try{const c=normalize(value);const diff=Object.fromEntries(Object.entries(c).filter(([k,v])=>v!==defaults[k]));localStorage.setItem(draftKey,JSON.stringify(diff));return true}catch{return false}}
 function shouldShow(c,{path,hash,admin,preview,sessionSeen,daySeen}){if(admin||!['/','/index.html','/web2-concept.html','/web2-concept'].includes(path)||!['','#/inicio','#inicio'].includes(hash))return false;if(preview)return true;if(!c.enabled)return false;if(c.frequency==='campaign'&&!c.campaign)return false;if(c.frequency==='session'||c.frequency==='campaign')return !sessionSeen;if(c.frequency==='day')return !daySeen;return true}
-window.SDLWelcome=Object.freeze({defaults,normalize,readDraft,writeDraft,shouldShow,draftKey});
-function ready(){
+async function readPublished(){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);try{const origin='https://huvramoqtrorcoywipvm.supabase.co';const cfg=await fetch(origin+'/functions/v1/site-config',{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('config');return r.json()});if(new URL(cfg.url).origin!==origin||typeof cfg.key!=='string')throw Error('config');const response=await fetch(origin+'/rest/v1/site_welcome_config?id=eq.1&select=config',{headers:{apikey:cfg.key,Accept:'application/json'},signal:controller.signal,cache:'no-store'});if(!response.ok)throw Error('welcome config');const rows=await response.json();return normalize(rows?.[0]?.config)}catch{return normalize(null)}finally{clearTimeout(timer)}}
+window.SDLWelcome=Object.freeze({defaults,normalize,readDraft,writeDraft,readPublished,shouldShow,draftKey});
+async function ready(){
  if(!document.documentElement.hasAttribute('data-sdl-welcome'))return;
- const q=new URLSearchParams(location.search),preview=q.get('welcome-preview')==='1'&&location.hostname.endsWith('.vercel.app'),c=preview?readDraft():normalize(null);
+ const q=new URLSearchParams(location.search),preview=q.get('welcome-preview')==='1';if(q.has('admin')||!['/','/index.html','/web2-concept.html','/web2-concept'].includes(location.pathname)||!['','#/inicio','#inicio'].includes(location.hash))return;const c=preview?readDraft():await readPublished();
  const today=new Date().toLocaleDateString('en-CA');let sessionSeen=false,daySeen=false;
  try{sessionSeen=sessionStorage.getItem(seenKey)==='1';daySeen=localStorage.getItem(seenKey+'-day')===today}catch{}
  if(!shouldShow(c,{path:location.pathname,hash:location.hash,admin:q.has('admin'),preview,sessionSeen,daySeen}))return;
