@@ -1995,17 +1995,10 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
  const home=main.querySelector('[data-page="home"]');if(home){const intro=home.querySelector('.sub');if(intro)intro.textContent='Elige qué quieres actualizar. Cada sección reúne sus herramientas y opciones de guardado.';const cards=document.createElement('div');cards.id='sdlAdminShortcuts';home.insertBefore(cards,home.querySelector('#stats'));}
  const toast=document.createElement('div');toast.id='sdlAdminSaved';toast.hidden=true;toast.innerHTML='<div><strong>Guardado correctamente</strong><p></p></div><button type="button" aria-label="Cerrar aviso de guardado">×</button>';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');toast.setAttribute('aria-atomic','true');document.body.append(toast);let toastTimer;toast.querySelector('button').onclick=()=>{toast.hidden=true;clearTimeout(toastTimer)};
  function showUploadSuccess(label){
-  let overlay=document.getElementById('sdlUploadSuccessOverlay');
-  if(!overlay){
-   const css=document.createElement('style');css.textContent=`#sdlUploadSuccessOverlay{position:fixed;inset:0;z-index:2147483645;background:rgba(1,6,15,.84);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px}#sdlUploadSuccessOverlay[hidden]{display:none!important}.sdl-upload-success{width:min(100%,440px);text-align:center;padding:38px 27px 30px;border:1px solid #c7a66c;border-radius:18px;background:radial-gradient(ellipse at top,#193749,#081725 65%,#030b13);box-shadow:0 0 55px #8aacca44;color:#eff7ff}.sdl-upload-success .moon{font-size:54px;display:block;margin-bottom:14px}.sdl-upload-success h3{color:#ecd195;font:700 clamp(21px,5vw,27px) Georgia,serif;margin:0 0 13px}.sdl-upload-success p{color:#d5e4f2;line-height:1.5;margin:0 0 22px}.sdl-upload-success button{border:1px solid #d2b471;background:linear-gradient(135deg,#987638,#e2c886);color:#081424;font-weight:800;letter-spacing:.09em;border-radius:9px;padding:12px 30px;cursor:pointer}`;document.head.append(css);
-   overlay=document.createElement('div');overlay.id='sdlUploadSuccessOverlay';overlay.hidden=true;
-   overlay.innerHTML='<div class="sdl-upload-success" role="dialog" aria-modal="true" aria-labelledby="sdlUploadSuccessTitle"><span class="moon" aria-hidden="true">🌙</span><h3 id="sdlUploadSuccessTitle">¡ARCHIVO SUBIDO CON ÉXITO!</h3><p id="sdlUploadSuccessDescription"></p><button type="button">CONTINUAR</button></div>';
-   document.body.append(overlay);overlay.querySelector('button').onclick=()=>overlay.hidden=true;
-   overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true});
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)overlay.hidden=true});
-  }
-  overlay.querySelector('#sdlUploadSuccessDescription').textContent=label||'El archivo quedó guardado correctamente en Sangre de Luna.';
-  overlay.hidden=false;overlay.querySelector('button').focus();
+  toast.classList.remove('sdl-video-saved');
+  toast.querySelector('strong').textContent='Archivo guardado';
+  toast.querySelector('p').textContent=label||'El archivo se guardó correctamente.';
+  toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,6500);
  }
  window.sdlShowUploadSuccess=showUploadSuccess;
  const dirty=new Set(),pending=new Map();let activeKey='home',signature='';
@@ -2076,34 +2069,34 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
  heading?.after(searchWrap);
  const search=searchWrap.querySelector('input'),empty=searchWrap.querySelector('#sdlAdminSearchEmpty');
  function filterMenu(){
-   const q=search.value.trim().toLowerCase();let matches=0;
-   menu.querySelectorAll('[data-admin-target]').forEach(btn=>{const hit=!q||btn.textContent.toLowerCase().includes(q);btn.hidden=!hit;btn.classList.toggle('sdl-admin-match',!!q&&hit);if(hit)matches++});
-   menu.querySelectorAll('details').forEach(d=>{const visible=[...d.querySelectorAll('[data-admin-target]')].some(b=>!b.hidden);d.hidden=!visible;if(q&&visible)d.open=true});
+   const fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=fold(search.value.trim());let matches=0;
+   menu.querySelectorAll('[data-admin-target]').forEach(btn=>{const hit=!q||fold(btn.textContent).includes(q);btn.hidden=!hit;btn.classList.toggle('sdl-admin-match',!!q&&hit);if(hit)matches++});
+   menu.querySelectorAll('details').forEach(d=>{const visible=[...d.querySelectorAll('[data-admin-target]')].some(b=>!b.hidden);d.hidden=!visible;if(q&&visible)d.open=true;else if(!q)d.open=!!d.querySelector('[aria-current="page"]')||d.dataset.group==='home'});
    empty.hidden=matches>0||!q;
  }
  search.addEventListener('input',filterMenu);
  document.addEventListener('keydown',e=>{
-   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dashboard.classList.add('sdl-menu-open');search.focus();search.select()}
-   if(e.key==='Escape'){dashboard.classList.remove('sdl-menu-open');search.blur()}
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!dashboard.classList.contains('hidden')){e.preventDefault();dashboard.classList.add('sdl-menu-open');menuToggle.setAttribute('aria-expanded','true');search.focus();search.select()}
+   if(e.key==='Escape'&&!dashboard.classList.contains('hidden')&&(dashboard.classList.contains('sdl-menu-open')||document.activeElement===search)){dashboard.classList.remove('sdl-menu-open');menuToggle.setAttribute('aria-expanded','false');if(innerWidth<=900)menuToggle.focus();else search.blur()}
  });
  const menuToggle=document.createElement('button');
- menuToggle.id='sdlAdminMenuToggle';menuToggle.type='button';menuToggle.textContent='☰ Menú';menuToggle.setAttribute('aria-expanded','false');
+ menuToggle.id='sdlAdminMenuToggle';menuToggle.type='button';menuToggle.textContent='☰ Menú';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','sdlAdminMenu');
  const who=top.querySelector('.who');top.insertBefore(menuToggle,who);
  menuToggle.onclick=()=>{const open=dashboard.classList.toggle('sdl-menu-open');menuToggle.setAttribute('aria-expanded',String(open));if(open)setTimeout(()=>search.focus(),50)};
  menu.addEventListener('click',e=>{if(e.target.closest('[data-admin-target]')&&innerWidth<=900){dashboard.classList.remove('sdl-menu-open');menuToggle.setAttribute('aria-expanded','false')}});
  const workspace=document.createElement('div');workspace.id='sdlAdminWorkspace';
  workspace.innerHTML='<div class="left"><small>SECCIÓN ACTUAL</small><b id="sdlWorkspaceTitle">Centro de control</b></div><div class="actions"><button type="button" id="sdlWorkspaceHome">Resumen</button><a href="./" target="_blank" rel="noopener">Ver sitio ↗</a></div>';
- const crumb=main.querySelector('.sdl-admin-crumb');if(crumb)crumb.after(workspace);else main.prepend(workspace);
+ const crumb=main.querySelector('.sdl-admin-crumb');if(crumb){crumb.hidden=true;crumb.after(workspace)}else main.prepend(workspace);
  workspace.querySelector('#sdlWorkspaceHome').onclick=()=>document.querySelector('#adminNav [data-panel="home"]')?.click();
  function syncWorkspace(){
    const panel=[...main.querySelectorAll('[data-page]')].find(p=>!p.hidden&&!p.classList.contains('hidden'));if(!panel)return;
    workspace.querySelector('#sdlWorkspaceTitle').textContent=panel.querySelector('h2')?.textContent?.trim()||'Administración';
-   sessionStorage.setItem('sdl-admin-last-panel',panel.dataset.page||'home');
+   try{sessionStorage.setItem('sdl-admin-last-panel',panel.dataset.page||'home')}catch{}
  }
  const observer=new MutationObserver(syncWorkspace);
  main.querySelectorAll('[data-page]').forEach(p=>observer.observe(p,{attributes:true,attributeFilter:['class','hidden']}));
+ const originalNav=document.getElementById('adminNav');let last=null;try{last=sessionStorage.getItem('sdl-admin-last-panel')}catch{}
  syncWorkspace();
- const originalNav=document.getElementById('adminNav'),last=sessionStorage.getItem('sdl-admin-last-panel');
  if(last&&last!=='home'){const target=originalNav?.querySelector('[data-panel="'+CSS.escape(last)+'"]');if(target&&!target.hidden&&!target.classList.contains('hidden'))setTimeout(()=>target.click(),120)}
  // Leave submit buttons enabled until the native submit event reaches the form.
  // Disabling a button during its click can cancel form submission in the browser.
@@ -2111,29 +2104,7 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
  window.addEventListener('resize',()=>{if(innerWidth>900){dashboard.classList.remove('sdl-menu-open');menuToggle.setAttribute('aria-expanded','false')}});
 })();
 </script>
-<script id="sdl-admin-menu-public-behavior">
-(()=>{
- if(!new URLSearchParams(location.search).has('admin'))return;
- const boot=()=>{
-   const menu=document.getElementById('sdlAdminMenu');
-   if(!menu)return setTimeout(boot,100);
-   const groups=[...menu.querySelectorAll(':scope > details')];
-   groups.forEach(d=>{
-     d.addEventListener('toggle',()=>{
-       if(!d.open)return;
-       groups.forEach(other=>{if(other!==d)other.open=false});
-     });
-   });
-   document.addEventListener('click',e=>{
-     if(!menu.contains(e.target))groups.forEach(d=>d.open=false);
-   });
-   menu.querySelectorAll('[data-admin-target]').forEach(btn=>{
-     btn.addEventListener('click',()=>groups.forEach(d=>d.open=false));
-   });
- };
- boot();
-})();
-</script>
+<!-- Admin Studio: persistent grouped navigation; no automatic collapse that conflicts with search. -->
 <script>if(document.documentElement.classList.contains('sdl-lykos-embed')){window.addEventListener('load',()=>{setTimeout(()=>{const trigger=document.getElementById('cronistaLaunch');if(trigger&&!document.getElementById('cronistaPanel')?.classList.contains('open'))trigger.click()},600)})}</script>
 <!-- SDL_DEPLOY_REFRESH_20261002_0414 -->
 <!-- SDL_DEPLOY_NEWSLETTER_LINK_20261002_0419 -->
