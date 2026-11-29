@@ -446,6 +446,17 @@
     },
     {
       "source": "/",
+      "missing": [
+        {
+          "type": "query",
+          "key": "admin",
+          "value": "1"
+        }
+      ],
+      "destination": "/proximamente-web2.html"
+    },
+    {
+      "source": "/",
       "destination": "/api/seo?route=home"
     },
     {
