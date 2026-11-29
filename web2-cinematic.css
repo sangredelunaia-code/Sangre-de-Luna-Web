@@ -199,3 +199,56 @@ html[data-sdl-web2] body .playerbar input[type=range]{accent-color:var(--sdl-acc
 html[data-sdl-web2] :is(.brand img,.intro-logo,img[data-sdl-brand="official"]){object-fit:contain;filter:none}
 html[data-sdl-web2] :is(.brand,.sdl-editions){flex-shrink:0}
 html[data-sdl-web2] .brand img{max-width:100%;height:auto}
+
+
+/* WEB2 identity finish 2026-11-29 — shared tokens, original artwork and layout retained. */
+html:is([data-sdl-web2],[data-sdl-welcome]){
+ --sdl-display:Georgia,"Times New Roman",serif;--sdl-ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+ --sdl-radius:8px;--sdl-card-radius:6px;--sdl-ease:cubic-bezier(.2,.7,.2,1);--sdl-speed:180ms;
+ --sdl-focus:var(--sdl-bright);--sdl-card-shadow:0 12px 30px #0005;
+}
+html[data-sdl-welcome]:not([data-sdl-web2]){
+ --sdl-bg:#090807;--sdl-panel:#17120d;--sdl-deep:#0c0a08;--sdl-edge:#a77d5559;--sdl-accent:#d3a06a;--sdl-bright:#f3d5af;--sdl-text:#f0e7dc;--sdl-muted:#c0b3a4;--sdl-button:#49301d;--sdl-glow:#bd885a30;--sdl-shadow:#090705e8;--sdl-halo:#704b3033;
+}
+html[data-sdl-welcome]:not([data-sdl-web2]):is([data-edition="silver"],[data-edition="royal"]){
+ --sdl-bg:#090b10;--sdl-panel:#111925;--sdl-deep:#0b1019;--sdl-edge:#8ea5c259;--sdl-accent:#b9c7d9;--sdl-bright:#e3edf9;--sdl-text:#e8edf4;--sdl-muted:#b6c2d0;--sdl-button:#35465b;--sdl-glow:#a3c3ef30;--sdl-shadow:#080c14e8;--sdl-halo:#5b779b33;
+}
+html[data-sdl-welcome]:not([data-sdl-web2])[data-edition="royal"]{--sdl-accent:#c6a574;--sdl-button:#493722;--sdl-bright:#f3d9b4}
+html[data-sdl-welcome]:not([data-sdl-web2]) body{color:var(--sdl-text)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.shelf h2,.chapter-feature h2,.feature h2,.inside-hero h1,.catalog-panel h2,.portal-title){font-family:var(--sdl-display);font-weight:400;color:var(--sdl-bright);line-height:1.12;text-wrap:balance}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.series-label,.kicker,.catalog-panel small,.library-kind){color:var(--sdl-accent);letter-spacing:.12em}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.inside-hero p,.feature p,.chapter-copy p,.item small,.inside-card small,.catalog-panel p,.catalog-status,.inside-note,.experience-note){color:var(--sdl-muted)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.item strong,.inside-card strong,.music-group h3,.experience-link strong){color:var(--sdl-text);font-family:var(--sdl-ui);font-weight:650}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.pic,.inside-art,.music-group-art){border-color:var(--sdl-edge);border-radius:var(--sdl-card-radius);background-color:var(--sdl-deep)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.chapter-feature,.feature,.music-group,.library-tile,.experience-link){border-color:var(--sdl-edge);border-radius:var(--sdl-radius);box-shadow:var(--sdl-card-shadow)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.music-group,.library-tile,.experience-link){background-color:var(--sdl-panel)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.gold-btn,.search-close,.catalog-close,.guide-close,.search-toggle,.mobile-search,.controls button){font-family:var(--sdl-ui);border-color:var(--sdl-edge);color:var(--sdl-bright);transition:border-color var(--sdl-speed) var(--sdl-ease),background-color var(--sdl-speed) var(--sdl-ease),box-shadow var(--sdl-speed) var(--sdl-ease)}
+html[data-sdl-welcome]:not([data-sdl-web2]) .gold-btn:not(.main-btn){background:var(--sdl-panel);border-radius:var(--sdl-card-radius)}
+html[data-sdl-welcome]:not([data-sdl-web2]) .gold-btn.main-btn{background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));border-color:var(--sdl-bright);color:#100c08;box-shadow:0 6px 22px var(--sdl-glow);border-radius:var(--sdl-card-radius);font-weight:750}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.search-panel,.catalog-panel,.guide-panel,.mobile div){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge);border-radius:var(--sdl-radius);box-shadow:0 24px 70px #0009}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.search-panel input,.inside-search,.catalog-select,.guide-form input,.appearance-select,.music-group select){background:var(--sdl-deep);color:var(--sdl-text);border-color:var(--sdl-edge);border-radius:var(--sdl-card-radius)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.inside-search,.catalog-select,.search-panel input,.guide-form input)::placeholder{color:var(--sdl-muted);opacity:1}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.catalog-panel .reader,.guide-message){color:var(--sdl-text)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.search-head,.guide-head,.footer){border-color:var(--sdl-edge)}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.top .brand img,.sdl-welcome-logo){object-fit:contain}
+html[data-sdl-welcome]:not([data-sdl-web2]) .top .brand img{filter:none}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.nav a[aria-current="page"],.mobile a[aria-current="page"]){color:var(--sdl-bright);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+html:is([data-sdl-web2],[data-sdl-welcome]) :where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--sdl-focus);outline-offset:3px}
+html[data-sdl-welcome]:not([data-sdl-web2]) :is(.item,.inside-card) :is(.pic,.inside-art){transition:border-color var(--sdl-speed) var(--sdl-ease),box-shadow var(--sdl-speed) var(--sdl-ease)}
+@media(hover:hover) and (pointer:fine){
+ html[data-sdl-welcome]:not([data-sdl-web2]) :is(.item,.inside-card):hover :is(.pic,.inside-art){border-color:var(--sdl-accent);box-shadow:0 8px 28px var(--sdl-glow)}
+ html[data-sdl-welcome]:not([data-sdl-web2]) .gold-btn:not(.main-btn):hover{background:var(--sdl-button);border-color:var(--sdl-accent)}
+ html[data-sdl-welcome]:not([data-sdl-web2]) .gold-btn.main-btn:hover{background:var(--sdl-bright);color:#100c08;box-shadow:0 8px 28px var(--sdl-glow)}
+}
+html[data-sdl-welcome]:not([data-sdl-web2]) .sdl-welcome-enter{min-height:48px;max-width:100%;white-space:normal}
+@media(max-width:700px){
+ html[data-sdl-welcome]:not([data-sdl-web2]) :is(.gold-btn,.catalog-select,.inside-search,.search-close,.catalog-close,.guide-close){min-height:44px}
+ html[data-sdl-welcome]:not([data-sdl-web2]) :is(.inside-card,.music-group,.library-tile) strong{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-height:480px) and (orientation:landscape){
+ html[data-sdl-welcome]:not([data-sdl-web2]) .sdl-welcome-logo{width:min(44vw,300px);max-height:45dvh}
+ html[data-sdl-welcome]:not([data-sdl-web2]) .sdl-welcome-content{gap:8px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ html:is([data-sdl-web2],[data-sdl-welcome]) :is(.gold-btn,.item,.inside-card,.pic,.inside-art,.sdl-welcome-enter){transition:none!important}
+}
