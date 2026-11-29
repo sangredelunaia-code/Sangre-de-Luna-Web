@@ -513,5 +513,10 @@
       "source": "/la-manada/:path*",
       "destination": "/api/private"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "web-2-0-redesign": false
+    }
+  }
 }
