@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /legacy-index
+Disallow: /tienda-privada
+Disallow: /*?welcome-preview=1
 Disallow: /la-manada
 Disallow: /logro/
 Disallow: /*?admin=1
