@@ -74,10 +74,10 @@ function resolveKey(req){
 }
 
 function externalizeStatic(html){
-  const localExperience=WEB2_PREVIEW_BRANCH?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js','fanclub-separation.js']):new Set();
+  const localExperience=WEB2_PREVIEW_BRANCH?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js','fanclub-separation.js','desafios-admin.js']):new Set();
   html=html.replace(/([("'`])\/?assets\//g,`$1${ASSETS}/`);
   html=html.replace(/href=(["'])\/(?!api\/|web2-cinematic\.css(?:[?'"]))([^"']+\.css(?:\?[^"']*)?)\1/gi,(_,q,file)=>`href=${q}${WEB2_PREVIEW_BRANCH&&file.split('?')[0]==='desafios.css'?'/'+file:CDN+'/'+file}${q}`);
-  html=html.replace(/src=(["'])\/desafios-admin\.js(?:\?[^"']*)?\1/gi,(_,q)=>`src=${q}${ADMIN_LOADER}${q}`);
+  html=html.replace(/src=(["'])\/desafios-admin\.js(?:\?[^"']*)?\1/gi,(_,q)=>`src=${q}${WEB2_PREVIEW_BRANCH?'/desafios-admin.js?v=web2-admin-20261129':ADMIN_LOADER}${q}`);
   html=html.replace(/src=(["'])\/ciudadela-vive\.js(?:\?[^"']*)?\1/gi,(_,q)=>'src='+q+CDN+'/ciudadela-vive.js?v=20261002'+q);
   html=html.replace(/src=(["'])\/(?!api\/|web2-cinematic\.js(?:[?'"]))([^"']+\.js(?:\?[^"']*)?)\1/gi,(_,q,file)=>`src=${q}${localExperience.has(file.split('?')[0])?'/'+file:CDN+'/'+file}${q}`);
   return html;
