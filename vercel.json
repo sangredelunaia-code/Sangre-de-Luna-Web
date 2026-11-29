@@ -147,10 +147,6 @@
           "value": "text/html; charset=utf-8"
         },
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/>; rel=\"canonical\""
         },
@@ -180,10 +176,6 @@
       "source": "/personajes",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/personajes>; rel=\"canonical\""
         }
@@ -192,10 +184,6 @@
     {
       "source": "/historias",
       "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
         {
           "key": "Link",
           "value": "<https://sangredeluna.com/historias>; rel=\"canonical\""
@@ -206,10 +194,6 @@
       "source": "/episodios",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/episodios>; rel=\"canonical\""
         }
@@ -218,10 +202,6 @@
     {
       "source": "/musica",
       "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
         {
           "key": "Link",
           "value": "<https://sangredeluna.com/musica>; rel=\"canonical\""
@@ -232,10 +212,6 @@
       "source": "/galeria",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/galeria>; rel=\"canonical\""
         }
@@ -245,10 +221,6 @@
       "source": "/desafios",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/desafios>; rel=\"canonical\""
         }
@@ -257,10 +229,6 @@
     {
       "source": "/fanclub",
       "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
         {
           "key": "Link",
           "value": "<https://sangredeluna.com/fanclub>; rel=\"canonical\""
@@ -291,10 +259,6 @@
       "source": "/mapa",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/mapa>; rel=\"canonical\""
         }
@@ -304,10 +268,6 @@
       "source": "/tour",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
           "key": "Link",
           "value": "<https://sangredeluna.com/tour>; rel=\"canonical\""
         }
@@ -316,10 +276,6 @@
     {
       "source": "/viaje",
       "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
         {
           "key": "Link",
           "value": "<https://sangredeluna.com/viaje>; rel=\"canonical\""
@@ -494,6 +450,57 @@
         {
           "key": "Referrer-Policy",
           "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "admin",
+          "value": "1"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, nosnippet"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "welcome-preview",
+          "value": "1"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, nosnippet"
         }
       ]
     }
