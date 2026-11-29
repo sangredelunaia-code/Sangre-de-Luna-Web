@@ -7,7 +7,7 @@
   const PASSWORD_RECOVERY='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@bcf92b7c3b24cb07e08b8392bc506146d26833fd/fanclub-password-recovery.js';
   const ADMIN_WELCOME='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@4e4489428bc7988f21065a912dc707ab16f0ca92/fanclub-admin-welcome.js';
   const CFG_URL='https://huvramoqtrorcoywipvm.supabase.co/functions/v1/site-config';
-  const GAME_URL='https://sangredeluna.com/jugar';
+  const GAME_URL=location.hostname.endsWith('.vercel.app')?'/jugar':'https://sangredeluna.com/jugar';
 
   const resetEntryExperience=()=>{
     try{
@@ -70,11 +70,11 @@
     const nav=document.getElementById('adminNav');
     if(!nav||nav.querySelector('[data-panel="fanclub"]'))return;
     const anchor=nav.querySelector('[data-panel="challenges"]')||nav.querySelector('[data-panel="gallery"]');
-    if(anchor)anchor.insertAdjacentHTML('afterend','<button data-panel="fanclub">Fan Club</button>');
+    if(anchor)anchor.insertAdjacentHTML('afterend','<button data-panel="fanclub" class="hidden">Fan Club</button>');
   };
 
   const loadFanclubAdmin=(retry=0)=>{
-    if(document.querySelector('[data-page="fanclub"]')){ensureFanclubButton();return}
+    if(document.querySelector('[data-page="fanclub"]')){ensureFanclubButton();if(typeof applyPermissions==='function')applyPermissions();return}
     if(!document.getElementById('adminApp')||!document.getElementById('adminNav'))return;
 
     const legacyPublic=document.getElementById('fanclub');
@@ -88,7 +88,7 @@
     s.dataset.fanclubAdminModule='1';
     s.onload=()=>{
       setTimeout(()=>{
-        if(document.querySelector('[data-page="fanclub"]'))ensureFanclubButton();
+        if(document.querySelector('[data-page="fanclub"]')){ensureFanclubButton();if(typeof applyPermissions==='function')applyPermissions();}
         else if(retry<2)loadFanclubAdmin(retry+1);
       },350);
     };
