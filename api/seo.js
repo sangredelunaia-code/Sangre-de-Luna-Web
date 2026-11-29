@@ -37,7 +37,7 @@ const pathAliases={
 };
 
 const cache=new Map(),pendingSources=new Map();
-const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot',"'":'&#39;'}[c]));
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function fetchText(url,timeout=2800){
   const controller=new AbortController();
@@ -137,7 +137,10 @@ function web2Entry(html,key){
   if(!html.includes('data-edition="gold"')||!html.includes('id="search-results"'))throw new Error('Missing approved WEB2 shell');
   const section=web2Sections[key];
   const bootstrap='<script>if(!location.hash.startsWith("#/"))history.replaceState(null,"",location.pathname+location.search+"#/'+section+'");</script>';
-  return html.replace('</head>',bootstrap+'</head>');
+  const p=pages[key],canonical=SITE+(p.path==='/'?'':p.path),robots=PRIVATE_PREVIEW?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
+  html=html.replace(/<meta\s+name=["'](?:description|robots|twitter:[^"']+)["'][^>]*>/gi,'').replace(/<meta\s+property=["']og:[^"']+["'][^>]*>/gi,'').replace(/<link\s+rel=["']canonical["'][^>]*>/gi,'').replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(p.title)+'</title>');
+  const meta='<meta name="description" content="'+esc(p.description)+'"><meta name="robots" content="'+robots+'"><link rel="canonical" href="'+canonical+'"><meta property="og:type" content="website"><meta property="og:locale" content="es_EC"><meta property="og:site_name" content="Sangre de Luna"><meta property="og:title" content="'+esc(p.title)+'"><meta property="og:description" content="'+esc(p.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+IMAGE+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+IMAGE+'">';
+  return html.replace('</head>',meta+bootstrap+'</head>');
 }
 
 function themeChallenges(html){
@@ -165,7 +168,7 @@ module.exports=async(req,res)=>{
       html=html.replace(/<\/head>/i,'<script>(function(){const u=new URL(location.href);if(u.searchParams.get("admin")!=="1"){u.searchParams.set("admin","1");history.replaceState(null,"",u.pathname+u.search+u.hash)}})()</script><script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script><script src="/admin-editor-preview.js?v=20261129" defer></script><script src="/admin-release-media.js?v=20261129" defer></script></head>');
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    const privateResponse=PRIVATE_PREVIEW||adminRequest||!!req.query?.recovery;
+    const privateResponse=PRIVATE_PREVIEW||adminRequest||!!req.query?.recovery||String(req.query?.['welcome-preview']||'')==='1';
     res.setHeader('Cache-Control',privateResponse?'private, no-store, max-age=0':'public, s-maxage=30, stale-while-revalidate=120');
     if(privateResponse)res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Vary','Accept-Encoding');
