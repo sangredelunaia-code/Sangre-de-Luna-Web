@@ -257,12 +257,13 @@
     function stopSpeech(){if(!('speechSynthesis'in window))return;speechId++;speechSynthesis.cancel();if(started&&musicEnabled){ambient.volume=.22;ambient.play().catch(()=>{})}}
     function speak(text){if(!voiceEnabled||!('speechSynthesis'in window)||!text)return;const id=++speechId;speechSynthesis.cancel();if(musicEnabled)ambient.volume=.08;const utterance=new SpeechSynthesisUtterance(text),voice=selectVoice();if(voice){utterance.voice=voice;utterance.lang=voice.lang}else utterance.lang='es-MX';utterance.rate=.83;utterance.pitch=.74;utterance.volume=1;const finish=()=>{if(id===speechId&&musicEnabled)ambient.volume=.22};utterance.onend=finish;utterance.onerror=finish;speechSynthesis.speak(utterance)}
     function go(index){if(index<0||index>=scenes.length)return;current=index;render()}
+    function markExploration(kind){try{const key='sdl-visitor-exploration-v2',v=JSON.parse(localStorage.getItem(key)||'{}')||{};localStorage.setItem(key,JSON.stringify({...v,[kind]:true}))}catch{}}
     function selectTerritory(key,{begin=false}={}){
       if(!territories[key])return;territoryKey=key;scenes=territories[key].scenes;current=0;
       document.querySelectorAll('[data-territory]').forEach(button=>button.classList.toggle('active',button.dataset.territory===key));
       $('#startButton').textContent=territories[key].intro;$('#intro').style.backgroundImage=`linear-gradient(#02060b8f,#02060bea),url('${scenes[0].image}')`;
       $('#finaleTitle').innerHTML=territories[key].finalTitle;$('#finaleText').textContent=territories[key].finalText;
-      render(false);if(begin){started=true;$('#intro').hidden=true;if(musicEnabled)ambient.play().catch(()=>{});speak(scenes[0].narration)}
+      render(false);if(begin){markExploration('tour');started=true;$('#intro').hidden=true;if(musicEnabled)ambient.play().catch(()=>{});speak(scenes[0].narration)}
     }
     function openOverlay(id){lastFocus=document.activeElement;const overlay=document.getElementById(id);overlay.hidden=false;setTimeout(()=>overlay.querySelector('button,a')?.focus(),0)}
     function closeOverlay(id){document.getElementById(id).hidden=true;lastFocus?.focus()}
