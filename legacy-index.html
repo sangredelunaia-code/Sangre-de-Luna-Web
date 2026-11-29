@@ -1653,7 +1653,7 @@ async function initAdmin(){
  sb.auth.onAuthStateChange(async(event,session)=>{if(event==='PASSWORD_RECOVERY'){showRecoveryPassword(session)}});
  const {data:{session}}=await sb.auth.getSession();if(session)await enterAdmin(session.user);else showLogin();
 }
-function showLogin(){ $('#loginView').classList.remove('hidden');$('#forcePassword').classList.add('hidden');$('#dashboard').classList.add('hidden') }
+function showLogin(){ currentProfile=null;$('#loginView').classList.remove('hidden');$('#forcePassword').classList.add('hidden');$('#dashboard').classList.add('hidden') }
 $('#loginForm').onsubmit=async e=>{e.preventDefault();msg($('#loginMsg'),'');let ident=$('#loginId').value.trim();const email=ident.toLowerCase()==='admin'?'sangredelunaia@gmail.com':ident.toLowerCase();const password=$('#loginPassword').value;const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg($('#loginMsg'),'Acceso rechazado. Revisa usuario y contraseña.','err');return}await enterAdmin(data.user)};
 async function enterAdmin(user){const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p?.is_active){await sb.auth.signOut();msg($('#loginMsg'),'Esta cuenta no tiene acceso administrativo activo.','err');showLogin();return}currentProfile=p;$('#loginView').classList.add('hidden');if(p.must_change_password){$('#forcePassword').classList.remove('hidden');$('#dashboard').classList.add('hidden');return}$('#forcePassword').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#adminWho').innerHTML=`<b>${esc(p.display_name||p.username||'Administrador')}</b> · ${esc(p.role==='superadmin'?'Superadministrador':'Colaborador')}`;$('#usersNav').classList.toggle('hidden',p.role!=='superadmin');$('#mediaLibraryNav').classList.toggle('hidden',p.role!=='superadmin');$('#episodeFeatureNav').classList.toggle('hidden',p.role!=='superadmin');$('#popupNav').classList.toggle('hidden',p.role!=='superadmin');$('#premiereNav').classList.toggle('hidden',p.role!=='superadmin');applyPermissions();await refreshAdminAll()}
 function canAdminPanel(key){const p=currentProfile;if(!p?.is_active||p.must_change_password)return false;if(p.role==='superadmin')return true;if(['home','settings'].includes(key))return true;const permission={tracks:'tracks',episodes:'episodes',stories:'stories',characters:'characters',gallery:'gallery',challenges:'fanclub',fanclub:'fanclub'}[key];return !!(permission&&p.permissions?.[permission])}
@@ -2175,6 +2175,7 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
 </script>
 <!-- Admin Studio: persistent grouped navigation; no automatic collapse that conflicts with search. -->
 <script>if(document.documentElement.classList.contains('sdl-lykos-embed')){window.addEventListener('load',()=>{setTimeout(()=>{const trigger=document.getElementById('cronistaLaunch');if(trigger&&!document.getElementById('cronistaPanel')?.classList.contains('open'))trigger.click()},600)})}</script>
+<script>window.addEventListener('pageshow',e=>{if(e.persisted&&new URLSearchParams(location.search).get('admin')==='1')location.reload()});</script>
 <!-- SDL_DEPLOY_REFRESH_20261002_0414 -->
 <!-- SDL_DEPLOY_NEWSLETTER_LINK_20261002_0419 -->
 <!-- SDL_FORCE_DEPLOY_NEWSLETTER_MENU_20261002_0425 -->
