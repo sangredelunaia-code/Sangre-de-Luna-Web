@@ -159,7 +159,7 @@ module.exports=async(req,res)=>{
       if(!html.includes('id="adminApp"')||!html.includes('id="loginForm"'))throw new Error('Missing original administration');
       html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="admin" data-edition="gold">');
       html=html.replace(/src=["']https:\/\/cdn\.jsdelivr\.net\/gh\/sangredelunaia-code\/Sangre-de-Luna-Web@[^/]+\/site-editor-controls\.js["']/i,'src="/site-editor-controls.js?v=admin-studio-20261129"');
-      html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script></head>');
+      html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script><script src="/admin-editor-preview.js?v=20261129" defer></script></head>');
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');
     const privateResponse=PRIVATE_PREVIEW||!!req.query?.admin||!!req.query?.recovery;
