@@ -74,9 +74,9 @@ function resolveKey(req){
 }
 
 function externalizeStatic(html){
-  const localExperience=WEB2_PREVIEW_BRANCH?new Set(['tour360-manager.js','mapa-vivo-misiones.js']):new Set();
+  const localExperience=WEB2_PREVIEW_BRANCH?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js']):new Set();
   html=html.replace(/([("'`])\/?assets\//g,`$1${ASSETS}/`);
-  html=html.replace(/href=(["'])\/(?!api\/|web2-cinematic\.css(?:[?'"]))([^"']+\.css(?:\?[^"']*)?)\1/gi,(_,q,file)=>`href=${q}${CDN}/${file}${q}`);
+  html=html.replace(/href=(["'])\/(?!api\/|web2-cinematic\.css(?:[?'"]))([^"']+\.css(?:\?[^"']*)?)\1/gi,(_,q,file)=>`href=${q}${WEB2_PREVIEW_BRANCH&&file.split('?')[0]==='desafios.css'?'/'+file:CDN+'/'+file}${q}`);
   html=html.replace(/src=(["'])\/desafios-admin\.js(?:\?[^"']*)?\1/gi,(_,q)=>`src=${q}${ADMIN_LOADER}${q}`);
   html=html.replace(/src=(["'])\/ciudadela-vive\.js(?:\?[^"']*)?\1/gi,(_,q)=>'src='+q+CDN+'/ciudadela-vive.js?v=20261002'+q);
   html=html.replace(/src=(["'])\/(?!api\/|web2-cinematic\.js(?:[?'"]))([^"']+\.js(?:\?[^"']*)?)\1/gi,(_,q,file)=>`src=${q}${localExperience.has(file.split('?')[0])?'/'+file:CDN+'/'+file}${q}`);
@@ -154,7 +154,7 @@ module.exports=async(req,res)=>{
   if(!p){res.statusCode=404;return res.end('Not found')}
   try{
     const useWeb2=WEB2_PREVIEW_BRANCH&&Object.hasOwn(web2Sections,key)&&!req.query?.admin;
-    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(WEB2_PREVIEW_BRANCH&&p.file==='index.html'?'legacy-index.html':p.file),p);
+    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(WEB2_PREVIEW_BRANCH&&key==='desafios'?'fanclub.html':WEB2_PREVIEW_BRANCH&&p.file==='index.html'?'legacy-index.html':p.file),p);
     if(WEB2_PREVIEW_BRANCH&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
     if(WEB2_PREVIEW_BRANCH&&key==='home'&&req.query?.admin==='1'){
       if(!html.includes('id="adminApp"')||!html.includes('id="loginForm"'))throw new Error('Missing original administration');
