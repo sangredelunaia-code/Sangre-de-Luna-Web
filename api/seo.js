@@ -1,9 +1,10 @@
 const SITE='https://sangredeluna.com';
 const PRIVATE_PREVIEW=process.env.VERCEL_ENV!=='production';
-const WEB2_PREVIEW_BRANCH=PRIVATE_PREVIEW&&process.env.VERCEL_GIT_COMMIT_REF==='web-2-0-redesign';
-const SOURCE_REF=process.env.VERCEL_GIT_COMMIT_SHA||(PRIVATE_PREVIEW?'':'main');
+// This release branch serves WEB2 in both environments. Preview privacy is separate.
+const WEB2_ACTIVE=true;
+const SOURCE_REF=process.env.VERCEL_GIT_COMMIT_SHA||'';
 const RAW=`https://raw.githubusercontent.com/sangredelunaia-code/Sangre-de-Luna-Web/${SOURCE_REF}`;
-const FALLBACK='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@023846677b3a03f60109e50695e2e605cc671976';
+const FALLBACK=`https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@${SOURCE_REF}`;
 const CDN='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main';
 const LYKOS_VIEWPORT_FIT='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main/lykos-viewport-fit.js?v=20260930-9';
 const ADMIN_LOADER='/desafios-admin.js?v=web2-admin-20261129';
@@ -49,11 +50,11 @@ async function fetchText(url,timeout=2800){
 }
 
 async function source(file){
-  if(!SOURCE_REF||(PRIVATE_PREVIEW&&!/^[0-9a-f]{40}$/i.test(SOURCE_REF)))throw new Error('Missing preview commit SHA');
+  if(!/^[0-9a-f]{40}$/i.test(SOURCE_REF))throw new Error('Missing preview commit SHA');
   const ttl=/^[0-9a-f]{40}$/i.test(SOURCE_REF)?300000:30000,hit=cache.get(file);
   if(hit&&Date.now()-hit.at<ttl)return hit.html;
   if(pendingSources.has(file))return pendingSources.get(file);
-  const task=(async()=>{let html;try{html=await fetchText(`${RAW}/${file}`,2800)}catch(err){if(PRIVATE_PREVIEW)throw err;console.warn('SEO raw fallback:',file);html=await fetchText(`${FALLBACK}/${file}`,3500)}if(!/<html\b/i.test(html)||!/<\/head>/i.test(html))throw Error('Invalid HTML source');cache.set(file,{html,at:Date.now()});return html})();
+  const task=(async()=>{let html;try{html=await fetchText(`${RAW}/${file}`,2800)}catch(err){console.warn('SEO exact revision CDN fallback:',file);html=await fetchText(`${FALLBACK}/${file}`,3500)}if(!/<html\b/i.test(html)||!/<\/head>/i.test(html))throw Error('Invalid HTML source');cache.set(file,{html,at:Date.now()});return html})();
   pendingSources.set(file,task);try{return await task}finally{pendingSources.delete(file)}
 }
 
@@ -72,10 +73,10 @@ function resolveKey(req){
 }
 
 function externalizeStatic(html){
-  const localExperience=WEB2_PREVIEW_BRANCH?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js','fanclub-separation.js','desafios-admin.js']):new Set();
+  const localExperience=WEB2_ACTIVE?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js','fanclub-separation.js','desafios-admin.js']):new Set();
   html=html.replace(/([("'`])\/?assets\//g,`$1${ASSETS}/`);
-  html=html.replace(/href=(["'])\/(?!api\/|web2-cinematic\.css(?:[?'"]))([^"']+\.css(?:\?[^"']*)?)\1/gi,(_,q,file)=>`href=${q}${WEB2_PREVIEW_BRANCH&&file.split('?')[0]==='desafios.css'?'/'+file:CDN+'/'+file}${q}`);
-  html=html.replace(/src=(["'])\/desafios-admin\.js(?:\?[^"']*)?\1/gi,(_,q)=>`src=${q}${WEB2_PREVIEW_BRANCH?'/desafios-admin.js?v=web2-admin-20261129':ADMIN_LOADER}${q}`);
+  html=html.replace(/href=(["'])\/(?!api\/|web2-cinematic\.css(?:[?'"]))([^"']+\.css(?:\?[^"']*)?)\1/gi,(_,q,file)=>`href=${q}${WEB2_ACTIVE&&file.split('?')[0]==='desafios.css'?'/'+file:CDN+'/'+file}${q}`);
+  html=html.replace(/src=(["'])\/desafios-admin\.js(?:\?[^"']*)?\1/gi,(_,q)=>`src=${q}${WEB2_ACTIVE?'/desafios-admin.js?v=web2-admin-20261129':ADMIN_LOADER}${q}`);
   html=html.replace(/src=(["'])\/ciudadela-vive\.js(?:\?[^"']*)?\1/gi,(_,q)=>'src='+q+CDN+'/ciudadela-vive.js?v=20261002'+q);
   html=html.replace(/src=(["'])\/(?!api\/|web2-cinematic\.js(?:[?'"]))([^"']+\.js(?:\?[^"']*)?)\1/gi,(_,q,file)=>`src=${q}${localExperience.has(file.split('?')[0])?'/'+file:CDN+'/'+file}${q}`);
   return html;
@@ -152,17 +153,19 @@ module.exports=async(req,res)=>{
   const p=pages[key];
   if(!p){res.statusCode=404;return res.end('Not found')}
   try{
-    const useWeb2=WEB2_PREVIEW_BRANCH&&Object.hasOwn(web2Sections,key)&&!req.query?.admin;
-    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(WEB2_PREVIEW_BRANCH&&key==='desafios'?'fanclub.html':WEB2_PREVIEW_BRANCH&&p.file==='index.html'?'legacy-index.html':p.file),p);
-    if(WEB2_PREVIEW_BRANCH&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
-    if(WEB2_PREVIEW_BRANCH&&key==='home'&&req.query?.admin==='1'){
+    const adminRequest=key==='home'&&String(req.query?.admin||'')==='1';
+    const useWeb2=WEB2_ACTIVE&&Object.hasOwn(web2Sections,key)&&!adminRequest;
+    let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(WEB2_ACTIVE&&key==='desafios'?'fanclub.html':WEB2_ACTIVE&&p.file==='index.html'?'legacy-index.html':p.file),p);
+    if(WEB2_ACTIVE&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
+    if(WEB2_ACTIVE&&adminRequest){
       if(!html.includes('id="adminApp"')||!html.includes('id="loginForm"'))throw new Error('Missing original administration');
       html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="admin" data-edition="gold">');
       html=html.replace(/src=["']https:\/\/cdn\.jsdelivr\.net\/gh\/sangredelunaia-code\/Sangre-de-Luna-Web@[^/]+\/site-editor-controls\.js["']/i,'src="/site-editor-controls.js?v=admin-studio-20261129"');
-      html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script><script src="/admin-editor-preview.js?v=20261129" defer></script></head>');
+      html=html.replace(/<meta\s+name=["']robots["'][^>]*>/gi,'<meta name="robots" content="noindex,nofollow,noarchive">');
+      html=html.replace(/<\/head>/i,'<script>(function(){const u=new URL(location.href);if(u.searchParams.get("admin")!=="1"){u.searchParams.set("admin","1");history.replaceState(null,"",u.pathname+u.search+u.hash)}})()</script><script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script><script src="/admin-editor-preview.js?v=20261129" defer></script></head>');
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    const privateResponse=PRIVATE_PREVIEW||!!req.query?.admin||!!req.query?.recovery;
+    const privateResponse=PRIVATE_PREVIEW||adminRequest||!!req.query?.recovery;
     res.setHeader('Cache-Control',privateResponse?'private, no-store, max-age=0':'public, s-maxage=30, stale-while-revalidate=120');
     if(privateResponse)res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Vary','Accept-Encoding');
