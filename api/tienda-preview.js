@@ -20,7 +20,7 @@ function createSession(version){const expiry=Date.now()+MAX_AGE*1000,payload=exp
 async function isValidSession(req){const pair=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='));if(!pair)return false;const m=pair.slice(COOKIE.length+1).match(/^(\d{13})\.(\d+)\.([a-f0-9]{64})$/);if(!m||Number(m[1])<Date.now()||Number(m[1])>Date.now()+MAX_AGE*1000)return false;const mac=crypto.createHmac('sha256',SESSION_SECRET).update('sdl-store:'+m[1]+'.'+m[2]).digest('hex');if(!safeEqual(mac,m[3]))return false;return Number(await rpc('sdl_store_version',{},14000))===Number(m[2])}
 function page(title, body, showNavigation=false, collectionNames=null) {
   return `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><script src="/brand-global.js?v=1" defer></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#060c15">
 <script src="/store-admin-workspace.js" defer></script>
 <script src="/store-admin-notifications.js" defer></script>
