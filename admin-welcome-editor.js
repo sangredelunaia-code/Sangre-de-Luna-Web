@@ -11,12 +11,12 @@ function mount(){
  // Local-only raster uploads. No requests to storage or production.
  const imageTypes=new Set(['image/jpeg','image/png','image/webp']);
  for(const [key,label,ratio] of [["background","Fondo principal",1.7777777777777777],["logo","Logotipo",null]]){
-  const target=form.elements.namedItem(key),host=target.closest('.fld');
+  const target=form.elements.namedItem(key),host=target.closest('.fld');host.classList.remove('span2');host.classList.add('sdl-welcome-media');host.dataset.media=key;
   const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Seleccionar '+label+' local');
   const preview=document.createElement('img');preview.alt='Vista previa de '+label;preview.loading='lazy';preview.style.cssText='display:block;max-width:100%;max-height:160px;object-fit:contain;margin:8px 0';
   const info=document.createElement('small');info.className='sdl-image-guide';info.setAttribute('role','status');
   function refresh(){const value=target.value.trim();const safe=W.normalize({[key]:value})[key];preview.hidden=!safe;if(safe)preview.src=safe;else preview.removeAttribute('src')}
-  host.append(file,preview,info);
+  const controls=document.createElement('div');controls.className='sdl-welcome-media-controls';while(host.firstChild)controls.append(host.firstChild);controls.append(file,info);host.append(preview,controls);
   target.addEventListener('input',refresh);target.addEventListener('sdl-refresh',refresh);
   file.addEventListener('change',async()=>{
    const f=file.files?.[0];if(!f)return;file.disabled=true;
