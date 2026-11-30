@@ -13,7 +13,7 @@ const LYKOS_UI='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-W
 const LYKOS_ICON='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main/lykos-icon-v9.js?v=20260930-1';
 const LYKOS_POSITION='https://cdn.jsdelivr.net/gh/sangredelunaia-code/Sangre-de-Luna-Web@main/lykos-position-v10.js?v=20260930-2';
 const ASSETS=`${CDN}/assets`;
-const IMAGE=`${ASSETS}/logo-oficial.png`;
+const IMAGE=SITE+'/api/seo?route=brand-logo';
 
 const pages={
   home:{file:'index.html',path:'/',title:'Sangre de Luna | Serie Épica y Mundo Interactivo',description:'Sangre de Luna es una serie cinematográfica de fantasía épica donde reinos, linajes, alianzas y secretos despiertan antiguos conflictos. Mira los episodios, lee las historias, explora mapas y tours 360° y únete a La Manada.'},
@@ -154,8 +154,15 @@ function themeChallenges(html){
  return html;
 }
 
+async function brandLogo(req,res){
+ const fallback='/brand/web2-logo-v1.webp';let target=fallback;
+ const origin='https://huvramoqtrorcoywipvm.supabase.co',controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+ try{const cfg=await fetch(origin+'/functions/v1/site-config',{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('config');return r.json()});if(new URL(cfg.url).origin!==origin||typeof cfg.key!=='string')throw Error('config');const rows=await fetch(origin+'/rest/v1/site_welcome_config?id=eq.1&select=config',{headers:{apikey:cfg.key,Accept:'application/json'},signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('config');return r.json()});const value=rows?.[0]?.config?.logo;if(typeof value==='string'){const u=new URL(value,SITE);const validRaster=/\.(?:png|jpe?g|webp)$/i.test(u.pathname);if(u.protocol==='https:'&&!u.username&&!u.password&&validRaster&&((u.origin===origin&&u.pathname.startsWith('/storage/v1/object/public/site-media/'))||((u.origin===SITE||u.hostname==='www.sangredeluna.com')&&/^\/(?:assets|brand)\//.test(u.pathname))))target=u.origin===SITE?u.pathname+u.search:u.href}}catch{}finally{clearTimeout(timer)}
+ res.setHeader('Cache-Control','no-store, max-age=0');res.setHeader('Location',target);res.setHeader('X-Content-Type-Options','nosniff');res.statusCode=302;return res.end();
+}
 module.exports=async(req,res)=>{
   if(!['GET','HEAD'].includes(req.method||'GET')){res.setHeader('Allow','GET, HEAD');res.setHeader('Cache-Control','no-store');res.statusCode=405;return res.end('Method not allowed')}
+  if(req.query?.route==='brand-logo')return brandLogo(req,res);
   const key=resolveKey(req);
   const p=pages[key];
   if(!p){res.statusCode=404;return res.end('Not found')}
@@ -171,6 +178,7 @@ module.exports=async(req,res)=>{
       html=html.replace(/<meta\s+name=["']robots["'][^>]*>/gi,'<meta name="robots" content="noindex,nofollow,noarchive">');
       html=html.replace(/<\/head>/i,'<script>(function(){const u=new URL(location.href);if(u.searchParams.get("admin")!=="1"){u.searchParams.set("admin","1");history.replaceState(null,"",u.pathname+u.search+u.hash)}})()</script><script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script><script src="/admin-editor-preview.js?v=20261129" defer></script><script src="/admin-release-media.js?v=20261129" defer></script></head>');
     }
+    if(!html.includes('/brand-global.js'))html=injectScript(html,'/brand-global.js?v=1','brand-global.js');
     res.setHeader('Content-Type','text/html; charset=utf-8');
     const privateResponse=PRIVATE_PREVIEW||adminRequest||!!req.query?.recovery||String(req.query?.['welcome-preview']||'')==='1';
     res.setHeader('Cache-Control',privateResponse?'private, no-store, max-age=0':'public, s-maxage=30, stale-while-revalidate=120');
