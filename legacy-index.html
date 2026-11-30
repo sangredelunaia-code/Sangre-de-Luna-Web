@@ -2171,7 +2171,7 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
  }
  search.addEventListener('input',filterMenu);
  document.addEventListener('keydown',e=>{
-   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!dashboard.classList.contains('hidden')){e.preventDefault();dashboard.classList.add('sdl-menu-open');menuToggle.setAttribute('aria-expanded','true');search.focus();search.select()}
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!dashboard.classList.contains('hidden')&&menu.getClientRects().length){e.preventDefault();dashboard.classList.add('sdl-menu-open');menuToggle.setAttribute('aria-expanded','true');search.focus();search.select()}
    if(e.key==='Escape'&&!dashboard.classList.contains('hidden')&&(dashboard.classList.contains('sdl-menu-open')||document.activeElement===search)){dashboard.classList.remove('sdl-menu-open');menuToggle.setAttribute('aria-expanded','false');if(innerWidth<=900)menuToggle.focus();else search.blur()}
  });
  const menuToggle=document.createElement('button');
@@ -2212,9 +2212,9 @@ const nav=document.getElementById('adminNav');if(!nav||document.getElementById('
 const groups=[['all','Todas las opciones'],['home','Resumen'],['content','Contenido'],['appearance','Portada y anuncios'],['world','Mundo interactivo'],['community','Comunidad'],['settings','Configuración']];
 const mapping={home:'home',tracks:'content',episodes:'content',stories:'content',characters:'content',gallery:'content','media-library':'content',popup:'appearance',premiere:'appearance','episode-feature':'appearance',universe:'world',tour360:'world',challenges:'world','site-editorial':'world',fanclub:'community',users:'settings',mail:'settings',settings:'settings'};
 const groupOf=key=>mapping[key]||(/fan|member|community|newsletter/i.test(key)?'community':/welcome|banner|cover|appearance/i.test(key)?'appearance':/user|security|setting|config/i.test(key)?'settings':'world');
-const bar=document.createElement('nav');bar.id='sdlNativeAdminGroups';bar.setAttribute('aria-label','Categorías de administración');nav.before(bar);let active='all';
-function sync(){const originals=[...nav.querySelectorAll(':scope > [data-panel]')];for(const button of originals){button.toggleAttribute('data-sdl-group-filtered',active!=='all'&&groupOf(button.dataset.panel)!==active)}for(const button of bar.querySelectorAll('button')){button.setAttribute('aria-pressed',String(button.dataset.group===active))}}
-for(const [key,label] of groups){const button=document.createElement('button');button.type='button';button.dataset.group=key;button.textContent=label;button.addEventListener('click',()=>{active=active===key?'all':key;sync()});bar.append(button)}
+const bar=document.createElement('nav');bar.id='sdlNativeAdminGroups';bar.setAttribute('aria-label','Categorías de administración');nav.before(bar);let active='home';
+function sync(){const originals=[...nav.querySelectorAll(':scope > [data-panel]')];const allowed=originals.filter(b=>canAdminPanel(b.dataset.panel)&&!b.hidden&&!b.classList.contains('hidden')&&b.getAttribute('aria-hidden')!=='true'&&!b.disabled);const available=new Set(allowed.map(b=>groupOf(b.dataset.panel)));if(active!=='all'&&!available.has(active))active=available.has('home')?'home':'all';for(const button of originals){button.toggleAttribute('data-sdl-group-filtered',!allowed.includes(button)||(active!=='all'&&groupOf(button.dataset.panel)!==active))}for(const button of bar.querySelectorAll('button')){button.hidden=button.dataset.group!=='all'&&!available.has(button.dataset.group);button.setAttribute('aria-pressed',String(button.dataset.group===active))}}
+for(const [key,label] of groups){const button=document.createElement('button');button.type='button';button.dataset.group=key;button.textContent=label;button.addEventListener('click',()=>{active=key;sync()});bar.append(button)}
 new MutationObserver(sync).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-hidden','disabled']});nav.addEventListener('sdl:admin-permissions',sync);sync();
 })();
-</script></html>
+</script><style>html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups button[hidden]{display:none!important}</style></html>
