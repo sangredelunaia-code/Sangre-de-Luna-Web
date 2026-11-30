@@ -13,3 +13,9 @@
 - Publicar las tres correcciones en un único despliegue, cuando Vercel permita y esté preparado el recurso binario. No publicar un logo provisional.
 
 **Bloqueo actual:** falta transferir el archivo binario adjunto al repositorio; este documento registra la solicitud, no acredita que el logo ya esté incorporado.
+
+## Recorridos 360° — ajuste adicional
+- [x] Catálogo unificado con los territorios publicados en Supabase, incluidos los cuatro de las capturas según su disponibilidad real. No crear territorios ficticios.
+- [x] Enlace directo con slug de territorio e ID de escena, sin repetir selector antiguo; navegación de regreso al portal WEB 2.0. Cambios: a11505cf, db4d35c9, 7221907b, 015b2676.
+- [ ] Verificar visualmente los cuatro dominios, cada panorama y los hotspots en producción; conservar territorios no disponibles como Próximamente.
+- Incluir en el mismo despliegue de Admin, bienvenida y nuevo logo; no publicar una actualización separada.
