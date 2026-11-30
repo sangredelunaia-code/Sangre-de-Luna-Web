@@ -30,7 +30,7 @@ html[data-sdl-web2="admin"] #adminApp .progress i{background:linear-gradient(90d
 html[data-sdl-web2="admin"] .sdl-image-guide{display:block;margin:8px 0;padding:10px 12px;border:1px solid var(--sdl-edge);border-radius:10px;background:var(--sdl-deep);color:var(--sdl-bright);font:600 .8rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
 
 /* Original WEB 2.0 brand layers recovered from the approved welcome artwork; private admin only. */
-html[data-sdl-web2="admin"]{--sdl-admin-brand-scene:url("/brand/web2-city-v1.webp");--sdl-admin-brand-logo:url("/brand/web2-logo-v1.webp")}
+html[data-sdl-web2="admin"]{--sdl-admin-brand-scene:url("/brand/web2-city-v1.webp");--sdl-admin-brand-logo:url("/api/seo?route=brand-logo")}
 html[data-sdl-web2="admin"] body #adminApp{background:radial-gradient(ellipse at 22% 0,var(--sdl-halo),transparent 45%),linear-gradient(180deg,rgba(5,9,15,.36),rgba(5,9,15,.81)),var(--sdl-admin-brand-scene) center 30%/cover fixed no-repeat!important}
 html[data-sdl-web2="admin"] #adminApp #dashboard{background:transparent!important}
 html[data-sdl-web2="admin"] #adminApp :is(#loginView .loginbox>img,#dashboard .adm-top>img){content:var(--sdl-admin-brand-logo);object-fit:contain;object-position:center}
