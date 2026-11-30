@@ -134,7 +134,7 @@ function inject(html,p){
 const web2Sections=Object.freeze({home:'inicio',personajes:'personajes',historias:'historias',episodios:'episodios',musica:'musica',galeria:'galeria'});
 function web2Entry(html,key){
   if(!Object.hasOwn(web2Sections,key))throw new Error('Invalid WEB2 route');
-  if(!html.includes('data-edition="gold"')||!html.includes('id="search-results"'))throw new Error('Missing approved WEB2 shell');
+  if(!html.includes('data-edition="silver"')||!html.includes('id="search-results"'))throw new Error('Missing approved WEB2 shell');
   const section=web2Sections[key];
   const bootstrap='<script>if(!location.hash.startsWith("#/"))history.replaceState(null,"",location.pathname+location.search+"#/'+section+'");</script>';
   const p=pages[key],canonical=SITE+(p.path==='/'?'':p.path),robots=PRIVATE_PREVIEW?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
@@ -149,7 +149,7 @@ function web2Entry(html,key){
 
 function themeChallenges(html){
  if(!/<html\b[^>]*>/i.test(html)||!/<\/head>/i.test(html))throw new Error('Invalid original challenges page');
- if(!/\bdata-sdl-web2=/.test(html))html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="desafios" data-edition="gold">');
+ if(!/\bdata-sdl-web2=/.test(html))html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="desafios" data-edition="silver">');
  if(!html.includes('href="/web2-cinematic.css"'))html=html.replace(/<\/head>/i,'<script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"></head>');
  return html;
 }
@@ -173,7 +173,7 @@ module.exports=async(req,res)=>{
     if(WEB2_ACTIVE&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
     if(WEB2_ACTIVE&&adminRequest){
       if(!html.includes('id="adminApp"')||!html.includes('id="loginForm"'))throw new Error('Missing original administration');
-      html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="admin" data-edition="gold">');
+      html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="admin" data-edition="silver">');
       html=html.replace(/src=["']https:\/\/cdn\.jsdelivr\.net\/gh\/sangredelunaia-code\/Sangre-de-Luna-Web@[^/]+\/site-editor-controls\.js["']/i,'src="/site-editor-controls.js?v=admin-studio-20261129"');
       html=html.replace(/<meta\s+name=["']robots["'][^>]*>/gi,'<meta name="robots" content="noindex,nofollow,noarchive">');
       html=html.replace(/<\/head>/i,'<script>(function(){const u=new URL(location.href);if(u.searchParams.get("admin")!=="1"){u.searchParams.set("admin","1");history.replaceState(null,"",u.pathname+u.search+u.hash)}})()</script><script src="/web2-cinematic.js"></script><link rel="stylesheet" href="/web2-cinematic.css"><link rel="stylesheet" href="/admin-studio.css"><script src="/admin-image-guidance.js" defer></script><script src="/cinematic-welcome.js" defer></script><script src="/admin-welcome-editor.js" defer></script><script src="/admin-editor-preview.js?v=20261129" defer></script><script src="/admin-release-media.js?v=20261129" defer></script></head>');
