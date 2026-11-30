@@ -73,7 +73,7 @@ function resolveKey(req){
 }
 
 function externalizeStatic(html){
-  const localExperience=WEB2_ACTIVE?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js','fanclub-separation.js','desafios-admin.js']):new Set();
+  const localExperience=WEB2_ACTIVE?new Set(['tour360-manager.js','mapa-vivo-misiones.js','desafios.js','fanclub-separation.js','desafios-admin.js','brand-global.js']):new Set();
   html=html.replace(/([("'`])\/?assets\//g,`$1${ASSETS}/`);
   html=html.replace(/href=(["'])\/(?!api\/|web2-cinematic\.css(?:[?'"]))([^"']+\.css(?:\?[^"']*)?)\1/gi,(_,q,file)=>`href=${q}${WEB2_ACTIVE&&file.split('?')[0]==='desafios.css'?'/'+file:CDN+'/'+file}${q}`);
   html=html.replace(/src=(["'])\/desafios-admin\.js(?:\?[^"']*)?\1/gi,(_,q)=>`src=${q}${WEB2_ACTIVE?'/desafios-admin.js?v=web2-admin-20261129':ADMIN_LOADER}${q}`);
