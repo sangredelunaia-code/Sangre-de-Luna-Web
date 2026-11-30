@@ -42,3 +42,20 @@ html[data-sdl-web2="admin"] #adminLoadStatus{min-width:0;overflow-wrap:anywhere;
 
 /* Multimedia inventory — accessible controls and access labels */
 html[data-sdl-web2="admin"] .sdl-media-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}html[data-sdl-web2="admin"] .sdl-media-controls .fld{flex:1 1 170px}html[data-sdl-web2="admin"] .sdl-media-row{min-width:0;overflow-wrap:anywhere}html[data-sdl-web2="admin"] .sdl-media-row .mini:disabled{opacity:.5}html[data-sdl-web2="admin"] .sdl-media-thumb{object-fit:contain!important}@media(max-width:650px){html[data-sdl-web2="admin"] .sdl-media-controls .btn{flex:1 1 100%}}
+
+/* Compact rectangular editorial workspace */
+html[data-sdl-web2="admin"] #dashboard,html[data-sdl-web2="admin"] #dashboard *{border-radius:0!important}
+html[data-sdl-web2="admin"] #dashboard .panel{padding:clamp(14px,2vw,24px)!important}
+html[data-sdl-web2="admin"] #dashboard .sdl-welcome-editor{padding:16px!important;margin-top:16px!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:12px;padding:10px!important;min-width:0;grid-column:auto!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media img{width:100px!important;height:76px!important;max-height:76px!important;object-fit:contain!important;margin:0!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media img[hidden]{display:none!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media-controls{display:grid;gap:5px;min-width:0}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media-controls input{width:100%;min-width:0;min-height:30px!important;padding:5px 7px!important;font-size:12px!important;margin:0!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-image-guide{display:block;background:none!important;border:0!important;padding:0!important;margin:0!important;font-size:11px!important;line-height:1.4}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-image-guide:empty{display:none!important}
+html[data-sdl-web2="admin"] #sdlWelcomeEditor .span2{grid-column:1/-1}
+html[data-sdl-web2="admin"] .sdl-editor-message{border-radius:0!important}
+@media(max-width:950px){html[data-sdl-web2="admin"] #sdlWelcomeEditor .formgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media{grid-template-columns:70px minmax(0,1fr)}html[data-sdl-web2="admin"] #sdlWelcomeEditor .sdl-welcome-media img{width:70px!important;height:60px!important}}
