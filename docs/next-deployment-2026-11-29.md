@@ -23,3 +23,9 @@
 ## Tarjetas de inicio — Explora el universo
 - [x] Enlaces directos de La Ciudadela, Reino del Este y El salón del trono a sus panoramas respectivos, utilizando los IDs de escenas publicados comprobados en Supabase. Mapa de las tierras permanece intacto. Commits 42fc2923 y 4522df90.
 - [ ] Validar los cuatro accesos desde la portada en producción junto con los recorridos 360°.
+
+## Apariencia juego y Fan Club, reproductor y personaje destacado
+- [x] Rediseño visual del selector real de modos del juego (un jugador y multijugador) y entrada de La Manada, usando la paleta compartida, sin cambiar sus funciones. Commit 8e1d90e3.
+- [x] Retirar enlace redundante «Escuchar en el sitio oficial» de las fichas con audio integrado, manteniendo controles de reproducción, biblioteca y navegación musical.
+- [x] Bloque editorial independiente de personaje destacado antes de la galería de personajes, con retrato, nombre, rol, extracto y acceso a ficha, dinámico según la configuración del Admin. Eliminar botón de la portada principal. Commits 496a56cb y f635ced8.
+- [ ] Verificar la experiencia visual y funcional en producción, escritorio y móvil, incluyendo partida real y acceso a La Manada. El logotipo nuevo sigue siendo bloqueante para el paquete conjunto.
