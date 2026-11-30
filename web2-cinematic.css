@@ -252,3 +252,30 @@ html[data-sdl-welcome]:not([data-sdl-web2]) .sdl-welcome-enter{min-height:48px;m
 @media(prefers-reduced-motion:reduce){
  html:is([data-sdl-web2],[data-sdl-welcome]) :is(.gold-btn,.item,.inside-card,.pic,.inside-art,.sdl-welcome-enter){transition:none!important}
 }
+
+/* WEB2 unified entry screens: actual mode selector and public Fan Club, without changing game or membership logic. */
+html[data-sdl-web2] body header.top:has(nav.sdl-site-nav){background:linear-gradient(110deg,var(--sdl-panel),var(--sdl-deep))!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2] body header.top nav.sdl-site-nav{background:var(--sdl-deep)!important;border-color:var(--sdl-edge)!important}
+html[data-sdl-web2="game"] body #mode.modeScreen{background:linear-gradient(90deg,var(--sdl-shadow),transparent 80%),radial-gradient(ellipse at 60% 0,var(--sdl-halo),transparent 55%);min-height:calc(100svh - 115px);height:auto}
+html[data-sdl-web2="game"] body #mode .modeWrap{width:min(1320px,92vw);height:auto;min-height:calc(100svh - 115px);padding:clamp(30px,5vw,70px) 0;gap:clamp(24px,4vw,60px);grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+html[data-sdl-web2="game"] body #mode .modeBrand img{display:block;width:clamp(150px,20vw,240px);margin:0 0 24px;object-fit:contain}
+html[data-sdl-web2="game"] body #mode .modeBrand h1{font:400 clamp(40px,5vw,72px)/.98 Georgia,serif;color:var(--sdl-bright)}
+html[data-sdl-web2="game"] body #mode .modeBrand h1 em{color:var(--sdl-bright)}
+html[data-sdl-web2="game"] body #mode .modeBrand .ey,html[data-sdl-web2="game"] body #mode .siteBack{color:var(--sdl-accent)}
+html[data-sdl-web2="game"] body #mode .modeCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:330px;gap:12px;padding:clamp(18px,2vw,30px);border-radius:12px;border:1px solid var(--sdl-edge)!important;background:linear-gradient(165deg,var(--sdl-panel),var(--sdl-deep))!important;color:var(--sdl-text)!important;box-shadow:0 20px 48px #0006}
+html[data-sdl-web2="game"] body #mode .modeCard:hover{border-color:var(--sdl-accent)!important;box-shadow:0 12px 36px var(--sdl-glow)}
+html[data-sdl-web2="game"] body #mode .modeCard b{font:400 clamp(20px,2.3vw,32px)/1.15 Georgia,serif;color:var(--sdl-bright);margin:0;overflow-wrap:anywhere}
+html[data-sdl-web2="game"] body #mode .modeCard p{min-height:0;color:var(--sdl-muted);margin:0;line-height:1.6}
+html[data-sdl-web2="game"] body #mode .modeNo{font:400 46px Georgia;color:var(--sdl-accent)}
+html[data-sdl-web2="game"] body #mode .modeCard .ey,html[data-sdl-web2="game"] body #mode .modeFoot{color:var(--sdl-accent)}
+html[data-sdl-web2="game"] body #mode .modeCard strong{display:block;margin-top:auto;padding:12px 14px;border-radius:7px;background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#160e09;letter-spacing:.05em}
+html[data-sdl-web2="fanclub"] body #portal:not(.out){background:var(--sdl-bg)}
+html[data-sdl-web2="fanclub"] body #portal .portal-inner{width:min(1100px,94vw);padding:clamp(24px,5vw,62px);border:1px solid var(--sdl-edge);border-radius:16px;background:linear-gradient(120deg,var(--sdl-shadow),var(--sdl-deep));box-shadow:0 24px 80px #0007}
+html[data-sdl-web2="fanclub"] body #portal .portal-emblem{width:clamp(120px,17vw,190px);height:auto;aspect-ratio:auto;object-fit:contain;filter:drop-shadow(0 0 20px var(--sdl-glow));animation:crestRise 1s both}
+html[data-sdl-web2="fanclub"] body #portal h1{font:400 clamp(48px,7vw,92px)/.98 Georgia,serif;letter-spacing:.015em;margin:18px 0;color:var(--sdl-bright)}
+html[data-sdl-web2="fanclub"] body #portal h1 span{display:inline;color:var(--sdl-bright);-webkit-text-stroke:0}
+html[data-sdl-web2="fanclub"] body #portal .portal-actions{gap:12px;flex-wrap:wrap;margin-top:26px}
+html[data-sdl-web2="fanclub"] body #portal .portal-actions .btn{min-height:46px;border-radius:8px;padding:12px 20px;font:750 12px/1.2 system-ui,sans-serif;letter-spacing:.035em}
+html[data-sdl-web2="fanclub"] body #portal .gate-hint{margin-top:18px;color:var(--sdl-accent)}
+@media(max-width:850px){html[data-sdl-web2="game"] body #mode .modeWrap{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;padding:24px 0 55px;gap:18px}html[data-sdl-web2="game"] body #mode .modeGrid{grid-template-columns:minmax(0,1fr);margin-top:0}html[data-sdl-web2="game"] body #mode .modeCard{min-height:230px}html[data-sdl-web2="fanclub"] body #portal .portal-inner{width:94vw;padding:22px 16px}html[data-sdl-web2="fanclub"] body #portal .portal-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html[data-sdl-web2="fanclub"] body #portal .portal-emblem{animation:none}}
