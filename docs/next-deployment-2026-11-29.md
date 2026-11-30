@@ -29,3 +29,9 @@
 - [x] Retirar enlace redundante «Escuchar en el sitio oficial» de las fichas con audio integrado, manteniendo controles de reproducción, biblioteca y navegación musical.
 - [x] Bloque editorial independiente de personaje destacado antes de la galería de personajes, con retrato, nombre, rol, extracto y acceso a ficha, dinámico según la configuración del Admin. Eliminar botón de la portada principal. Commits 496a56cb y f635ced8.
 - [ ] Verificar la experiencia visual y funcional en producción, escritorio y móvil, incluyendo partida real y acceso a La Manada. El logotipo nuevo sigue siendo bloqueante para el paquete conjunto.
+
+## Simplificación del editor de bienvenida y ventanas emergentes
+- [x] Editor con fondo y logo (archivo o ruta), efectos independientes (nubes, estrellas, resplandor solar/lunar, partículas), frase y texto del botón. Solo Guardar y Previsualizar; carga central automática, permisos de superadministrador intactos.
+- [x] Vista previa modal en el mismo Admin, sin publicar; Guardar usa publicación central existente. Mensajes centrados con la identidad del sitio. Si se cambia el fondo se desactivan los fondos móvil/video previos para no ocultar la nueva imagen.
+- [x] Estilos compartidos de centrado para modales de contenido, promociones, catálogo, diálogos UX y recorridos. Commits a120471b, d2834f80, a15f16b7, ca14abc0.
+- [ ] Validación visual y de guardado autenticado, verificar ventanas emergentes de todos los módulos y confirmaciones nativas restantes; no declarar todo probado antes de publicar.
