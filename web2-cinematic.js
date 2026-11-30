@@ -22,7 +22,7 @@
  function ready(){
  function mountAll(){
  normalizeLinks();
- if(root.dataset.sdlWeb2&&root.dataset.sdlWeb2!=='admin')document.querySelectorAll('.brand img,.intro-logo,footer img').forEach(img=>{const source=img.getAttribute('src')||'';if(img.dataset.sdlBrand||!/(?:^|\/)logo-oficial\.png(?:[?#]|$)/i.test(source)||/emblema|facción/i.test(img.alt||''))return;img.dataset.sdlBrand='official';img.addEventListener('error',()=>{if(img.getAttribute('src')==='/brand/web2-logo-v1.webp')img.setAttribute('src',source)},{once:true});img.setAttribute('src','/brand/web2-logo-v1.webp')});
+
  if(root.dataset.sdlWeb2){
  const header=document.querySelector('header.top,header.topbar')||(root.dataset.sdlWeb2==='game'?document.querySelector('#menu .actions,.top'):null);
  if(header&&!header.querySelector('.sdl-theme-slot')){
