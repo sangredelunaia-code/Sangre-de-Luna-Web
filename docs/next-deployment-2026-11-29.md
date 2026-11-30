@@ -19,3 +19,7 @@
 - [x] Enlace directo con slug de territorio e ID de escena, sin repetir selector antiguo; navegación de regreso al portal WEB 2.0. Cambios: a11505cf, db4d35c9, 7221907b, 015b2676.
 - [ ] Verificar visualmente los cuatro dominios, cada panorama y los hotspots en producción; conservar territorios no disponibles como Próximamente.
 - Incluir en el mismo despliegue de Admin, bienvenida y nuevo logo; no publicar una actualización separada.
+
+## Tarjetas de inicio — Explora el universo
+- [x] Enlaces directos de La Ciudadela, Reino del Este y El salón del trono a sus panoramas respectivos, utilizando los IDs de escenas publicados comprobados en Supabase. Mapa de las tierras permanece intacto. Commits 42fc2923 y 4522df90.
+- [ ] Validar los cuatro accesos desde la portada en producción junto con los recorridos 360°.
