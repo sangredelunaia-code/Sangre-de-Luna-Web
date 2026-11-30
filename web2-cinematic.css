@@ -286,3 +286,16 @@ html[data-sdl-web2="fanclub"] body #portal .gate-hint{margin-top:18px;color:var(
 .sdl-editor-message{position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 32px));max-height:85dvh;overflow:auto;box-sizing:border-box;padding:26px;border:1px solid var(--sdl-edge,#765638);border-radius:12px;background:var(--sdl-panel,#17120d);color:var(--sdl-text,#f0e7dc);box-shadow:0 24px 70px #0009;text-align:center}
 .sdl-editor-message::backdrop{background:#050403cf;backdrop-filter:blur(9px)}.sdl-editor-message h3{font:400 26px Georgia,serif;color:var(--sdl-bright,#f3d5af);margin:0 0 12px}.sdl-editor-message p{line-height:1.5;overflow-wrap:anywhere;color:var(--sdl-muted,#c0b3a4)}.sdl-editor-message .btn{margin-top:12px;padding:12px 25px;background:linear-gradient(120deg,var(--sdl-bright,#f3d5af),var(--sdl-accent,#d3a06a));color:#17110b;border:1px solid var(--sdl-accent,#d3a06a);border-radius:8px;cursor:pointer;font-weight:700}
 #sdlWelcomeEditor[hidden]{display:none!important}#sdlWelcomeEditor .sdl-welcome-effects{display:flex;flex-wrap:wrap;gap:12px 20px;padding:16px;border:1px solid var(--sdl-edge,#765638);border-radius:8px}#sdlWelcomeEditor .sdl-welcome-effects legend{padding:0 8px;color:var(--sdl-accent,#d3a06a);font-size:.78rem;font-weight:700}#sdlWelcomeEditor .sdl-welcome-effects label{display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:normal}#sdlWelcomeEditor .sdl-welcome-effects input{width:auto;accent-color:var(--sdl-accent,#d3a06a)}
+
+/* WEB2 immersive controls: preserve original layout, game states and panorama assets. */
+html[data-sdl-web2="tour"] :is(.map-panel,.detail-panel,.scene-card,.intro-panel){background:linear-gradient(145deg,var(--sdl-panel),var(--sdl-deep));border-color:var(--sdl-edge);color:var(--sdl-text);border-radius:var(--sdl-radius)}
+html[data-sdl-web2="tour"] :is(.nav-btn,.close,.map-node,.map-territory,.start.secondary){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-bright)}
+html[data-sdl-web2="tour"] :is(.nav-btn.primary,.start:not(.secondary)){background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#10141a;border-color:var(--sdl-accent)}
+html[data-sdl-web2="tour"] :is(.control.on,.map-node.active,.map-territory.active){border-color:var(--sdl-accent);background:var(--sdl-button)}
+html[data-sdl-web2="tour"] #sdlDirectTourGate{background:var(--sdl-bg);color:var(--sdl-bright)}
+html[data-sdl-web2="game"]{--b:var(--sdl-bg);--p:var(--sdl-panel);--l:var(--sdl-edge);--g:var(--sdl-accent);--t:var(--sdl-text);--m:var(--sdl-muted)}
+html[data-sdl-web2="game"] :is(.glass,.panel,.choice,.top){background-color:var(--sdl-panel);border-color:var(--sdl-edge);color:var(--sdl-text)}
+html[data-sdl-web2="game"] :is(.btn:not(.gold),.choice,#sdlReturn){background:var(--sdl-deep);border-color:var(--sdl-edge);color:var(--sdl-bright)}
+html[data-sdl-web2="game"] :is(.btn.gold,.step){background:linear-gradient(120deg,var(--sdl-bright),var(--sdl-accent));color:#10141a;border-color:var(--sdl-accent)}
+html[data-sdl-web2="game"] :is(.ey,.hero h1 em){color:var(--sdl-accent)}
+@media(prefers-reduced-motion:reduce){html[data-sdl-web2="game"] .moon{animation:none}}
