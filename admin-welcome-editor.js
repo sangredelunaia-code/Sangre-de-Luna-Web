@@ -23,6 +23,8 @@ function mount(){
    try{
     if(!imageTypes.has(f.type)||f.size>20*1024*1024)throw Error('Selecciona JPG, PNG o WebP de hasta 20 MB.');
     const bitmap=await createImageBitmap(f);const width=bitmap.width,height=bitmap.height;
+    if(key==='logo'){bitmap.close();if(f.size>10*1024*1024)throw Error('El logotipo original debe pesar hasta 10 MB.');const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('No se pudo leer la imagen.'));reader.readAsDataURL(f)});if(!W.normalize({logo:data}).logo.startsWith('data:image/'))throw Error('Logotipo no válido.');target.value=data;refresh();info.textContent=width+' × '+height+' px · archivo original sin redimensionar. Pulsa Guardar para aplicar la imagen al sitio.';return}
+
     let scale=Math.min(1,1920/Math.max(width,height));const canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));const ctx=canvas.getContext('2d');if(!ctx){bitmap.close();throw Error('No se pudo procesar la imagen.')}
     ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
