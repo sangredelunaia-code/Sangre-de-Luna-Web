@@ -1,8 +1,8 @@
 // V0.15.8 — mount theme selector on original member and challenges headers, including dynamic replacements.
 (function init(document,window,localStorage,MutationObserver){
- const root=document.documentElement,allowed=['gold','silver','royal'],key='sdl-web2-edition-v1';
- const normalize=v=>allowed.includes(v)?v:'gold';
- let theme='gold';try{theme=normalize(localStorage.getItem(key))}catch{}
+ const root=document.documentElement,allowed=['gold','silver','royal'],key='sdl-web2-edition-v2';
+ const normalize=v=>allowed.includes(v)?v:'silver';
+ let theme='silver';try{theme=normalize(localStorage.getItem(key))}catch{}
  function apply(v,persist){theme=normalize(v);root.dataset.edition=theme;document.querySelectorAll('.sdl-theme-slot .sdl-editions select').forEach(s=>s.value=theme);if(persist)try{localStorage.setItem(key,theme)}catch{}}
  apply(theme,false);
  
