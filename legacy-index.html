@@ -1671,10 +1671,49 @@ async function enterAdmin(user){const attempt=++adminEntryGeneration;if(!user?.i
 function canAdminPanel(key){const p=currentProfile;if(!p?.is_active||p.must_change_password||recoveryPending)return false;if(p.role==='superadmin')return true;if(['home','settings'].includes(key))return true;const permission={tracks:'tracks',episodes:'episodes',stories:'stories',characters:'characters',gallery:'gallery',challenges:'fanclub',fanclub:'fanclub'}[key];return !!(permission&&p.permissions?.[permission])}
 window.SDLAdminDraftOwner=key=>canAdminPanel(key)&&typeof currentProfile.id==='string'?currentProfile.id:null;
 async function releaseSuperadmin(){if(!canAdminPanel('users')||currentProfile?.role!=='superadmin')throw Error('Acceso reservado al superadministrador.');const {data:{user},error}=await sb.auth.getUser();if(error||!user||user.id!==currentProfile?.id)throw Error('Sesión no válida.');const r=await sb.from('profiles').select('id,role,is_active,must_change_password').eq('id',user.id).single();if(r.error||!r.data?.is_active||r.data.role!=='superadmin'||r.data.must_change_password)throw Error('Permisos administrativos no vigentes.');return user.id}
+async function saveSiteConfig(owner, patch){
+ for(let attempt=0;attempt<4;attempt++){
+  if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');
+  const table=sb.from('site_welcome_config');
+  const previous=await table.select('config,updated_at').eq('id',1).maybeSingle();
+  if(previous.error)throw previous.error;
+  if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');
+  const config=patch(previous.data?.config||{});
+  const updated_at=new Date(Math.max(Date.now(),(Date.parse(previous.data?.updated_at)||0)+1)).toISOString();
+  if(!previous.data){
+   const inserted=await table.insert({id:1,config,updated_at}).select('config,updated_at').single();
+   if(inserted.error?.code==='23505')continue;
+   if(inserted.error)throw inserted.error;
+   return inserted.data;
+  }
+  const saved=await table.update({config,updated_at}).eq('id',1).eq('updated_at',previous.data.updated_at).select('config,updated_at').maybeSingle();
+  if(saved.error)throw saved.error;
+  if(saved.data)return saved.data;
+ }
+ throw Error('Hay otra publicación en curso. Intenta nuevamente.');
+}
 window.SDLReleaseAdmin=Object.freeze({
  allowed:()=>canAdminPanel('users')&&currentProfile?.role==='superadmin',
  async readWelcome(){await releaseSuperadmin();const r=await sb.from('site_welcome_config').select('config,updated_at').eq('id',1).maybeSingle();if(r.error)throw r.error;return r.data},
- async publishWelcome(raw){const owner=await releaseSuperadmin(),W=window.SDLWelcome;if(!W)throw Error('Editor de bienvenida no disponible.');const c=W.normalize(raw);for(const k of ['background','mobile','logo']){if(c[k].startsWith('data:image/')){const blob=await fetch(c[k]).then(r=>r.blob());if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||blob.size>10*1024*1024)throw Error('Imagen no válida.');if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const extension=blob.type==='image/jpeg'?'jpg':blob.type.split('/')[1],path='welcome/'+k+'/'+crypto.randomUUID()+'.'+extension;const up=await sb.storage.from('site-media').upload(path,blob,{contentType:blob.type,upsert:false});if(up.error)throw up.error;c[k]=sb.storage.from('site-media').getPublicUrl(path).data.publicUrl}}if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const r=await sb.from('site_welcome_config').upsert({id:1,config:c,updated_at:new Date().toISOString()},{onConflict:'id'}).select('config,updated_at').single();if(r.error||!r.data)throw r.error||Error('No se confirmó la publicación.');return r.data},
+ async publishWelcome(raw){const owner=await releaseSuperadmin(),W=window.SDLWelcome;if(!W)throw Error('Editor de bienvenida no disponible.');const c=W.normalize(raw);for(const k of ['background','mobile','logo']){if(c[k].startsWith('data:image/')){const blob=await fetch(c[k]).then(r=>r.blob());if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||blob.size>10*1024*1024)throw Error('Imagen no válida.');if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const extension=blob.type==='image/jpeg'?'jpg':blob.type.split('/')[1],path='welcome/'+k+'/'+crypto.randomUUID()+'.'+extension;const up=await sb.storage.from('site-media').upload(path,blob,{contentType:blob.type,upsert:false});if(up.error)throw up.error;c[k]=sb.storage.from('site-media').getPublicUrl(path).data.publicUrl}}return saveSiteConfig(owner,previous=>({...previous,...c}))},
+ async publishCover(key,file){
+  const owner=await releaseSuperadmin();
+  if(!['chris','gabriel','ella','varkos','ethan','peter'].includes(key))throw Error('Personaje no válido.');
+  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  const extension=extensions[file?.type];
+  if(!extension||file.size>10*1024*1024)throw Error('Selecciona JPG, PNG o WebP de hasta 10 MB.');
+  let bitmap;
+  try{bitmap=await createImageBitmap(file)}catch{throw Error('El archivo no se pudo abrir como imagen.')}
+  bitmap.close();
+  if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');
+  const bucket=sb.storage.from('site-media');
+  const path='cover-characters/'+key+'/'+crypto.randomUUID()+'.'+extension;
+  const upload=await bucket.upload(path,file,{contentType:file.type,upsert:false});
+  if(upload.error)throw upload.error;
+  const url=bucket.getPublicUrl(path).data.publicUrl;
+  await saveSiteConfig(owner,previous=>({...previous,coverCharacters:{...previous.coverCharacters,[key]:url}}));
+  return url;
+ },
  async stageFanMedia(onProgress=()=>{}){const owner=await releaseSuperadmin();const r=await sb.from('fanclub_content').select('id,image_url,link_url,image_path,file_path,file_name,file_mime,file_size').eq('members_only',true).not('image_url','is',null).not('link_url','is',null).is('image_path',null).is('file_path',null).limit(100);if(r.error)throw r.error;const rows=r.data||[];const bucket=sb.storage.from('fanclub-content'),destination=sb.storage.from('fanclub-media');const srcPath=url=>{const u=new URL(url),prefix='/storage/v1/object/public/fanclub-content/';if(u.origin!==new URL(SB_URL).origin||!u.pathname.startsWith(prefix)||u.search||u.hash)throw Error('Ruta antigua no reconocida.');const path=decodeURIComponent(u.pathname.slice(prefix.length));if(!path||path.split('/').some(x=>!x||x==='.'||x==='..'))throw Error('Ruta antigua no válida.');return path};const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');const copy=async(src,dest)=>{const original=await bucket.download(src);if(original.error||!original.data)throw original.error||Error('Archivo original no disponible.');const expected=await hash(original.data);if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');let saved=await destination.download(dest);if(saved.error||!saved.data){const up=await destination.upload(dest,original.data,{contentType:original.data.type||'application/octet-stream',upsert:false});if(up.error)throw up.error;saved=await destination.download(dest)}if(saved.error||!saved.data||saved.data.size!==original.data.size||await hash(saved.data)!==expected)throw Error('La copia privada no coincide con el original.');return {path:dest,mime:original.data.type||'application/octet-stream',size:original.data.size}};let completed=0;const failed=[];for(const row of rows){try{if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const image=srcPath(row.image_url),file=srcPath(row.link_url),extension=x=>x.match(/\.[a-zA-Z0-9]{1,8}$/)?.[0].toLowerCase()||'';const a=await copy(image,'release-v1/'+row.id+'/cover'+extension(image)),z=await copy(file,'release-v1/'+row.id+'/file'+extension(file));if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const update=await sb.from('fanclub_content').update({image_path:a.path,file_path:z.path,file_name:row.file_name||file.split('/').pop(),file_mime:z.mime,file_size:z.size,updated_at:new Date().toISOString()}).eq('id',row.id).eq('members_only',true).eq('image_url',row.image_url).eq('link_url',row.link_url).is('image_path',null).is('file_path',null).select('id').single();if(update.error||!update.data)throw update.error||Error('El registro cambió durante la migración.');completed++;}catch(e){failed.push({id:row.id,message:e.message||'No se pudo completar'});}onProgress({completed,failed:failed.length,total:rows.length})}return {completed,failed,total:rows.length}}
 });
 function applyPermissions(){if(!currentProfile)return;$$('#adminNav [data-panel]').forEach(b=>b.classList.toggle('hidden',!canAdminPanel(b.dataset.panel)));const active=$('#adminNav [data-panel].on');if(active&&!canAdminPanel(active.dataset.panel))$('#adminNav [data-panel="home"]')?.click();$('#adminNav').dispatchEvent(new Event('sdl:admin-permissions'))}
