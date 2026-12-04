@@ -6,10 +6,16 @@
 
   const people = ['Chris', 'Gabriel', 'Ella', 'Varkos', 'Ethan', 'Peter'];
   const panel = document.createElement('section');
-  panel.className = 'sdl-welcome-editor';
+  panel.className = 'panel hidden sdl-welcome-editor';
+  panel.dataset.page = 'cover-carousel';
+  panel.id = 'sdlCoverCarousel';
   panel.hidden = true;
-  panel.innerHTML = '<h3>Personajes de portada</h3><p class="sub">Reemplaza las fotos que se muestran en la página de Inicio.</p><div class="formgrid"></div>';
-  home.append(panel);
+  panel.innerHTML = '<h2>Carrusel de portada</h2><p class="sub">Reemplaza las fotos que se muestran en la página de Inicio.</p><div class="formgrid"></div>';
+  home.parentElement.append(panel);
+  const nav = document.getElementById('adminNav');
+  const link = document.createElement('button');
+  link.type = 'button'; link.dataset.panel = 'cover-carousel'; link.className = 'hidden'; link.textContent = 'Carrusel de portada';
+  nav.append(link);
   const admin = window.SDLReleaseAdmin;
   const cards = people.map(name => {
     const key = name.toLowerCase();
@@ -26,6 +32,8 @@
     input.accept = 'image/jpeg,image/png,image/webp';
     input.required = true;
     label.append(input);
+    const guide = document.createElement('small'); guide.textContent = 'Retrato vertical 4:5 recomendado · JPG, PNG o WebP';
+    input.addEventListener('change', () => { if(input.files[0]) { const url = URL.createObjectURL(input.files[0]); preview.onload = preview.onerror = () => URL.revokeObjectURL(url); preview.src = url; } });
     const button = document.createElement('button');
     button.className = 'btn pri';
     button.textContent = 'Guardar foto';
@@ -37,7 +45,7 @@
     function enable(value) {
       input.disabled = button.disabled = !value;
     }
-    card.append(preview, label, button, status);
+    card.append(preview, label, guide, button, status);
     panel.querySelector('.formgrid').append(card);
     card.addEventListener('submit', async event => {
       event.preventDefault();
@@ -48,8 +56,10 @@
         show(await admin.publishCover(key, input.files[0]));
         input.value = '';
         status.textContent = 'Foto publicada.';
+        notify('Foto publicada correctamente.');
       } catch (error) {
         status.textContent = error.message || 'No se pudo guardar la foto.';
+        notify(status.textContent);
       } finally {
         enable(admin.allowed() && !panel.hidden);
       }
@@ -59,6 +69,7 @@
     return {key, show, enable, status, input};
   });
 
+  function notify(message) { const d = document.createElement('dialog'); d.style.cssText = 'background:var(--sdl-panel,#101820);color:var(--sdl-text,#fff);border:1px solid var(--sdl-edge,#888);padding:24px;max-width:min(90vw,440px);border-radius:0'; const p=document.createElement('p'); p.textContent=message; const b=document.createElement('button'); b.className='btn'; b.textContent='Aceptar'; b.onclick=()=>d.close(); d.append(p,b); document.body.append(d); d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal(); }
   let generation = 0;
   async function sync() {
     const visible = admin.allowed() && !dashboard.classList.contains('hidden');
