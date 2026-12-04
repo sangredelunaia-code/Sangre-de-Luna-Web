@@ -9,7 +9,7 @@
   panel.className = 'panel hidden sdl-welcome-editor';
   panel.dataset.page = 'cover-carousel';
   panel.id = 'sdlCoverCarousel';
-  panel.hidden = true;
+  panel.hidden = false;
   panel.innerHTML = '<h2>Carrusel de portada</h2><p class="sub">Reemplaza las fotos que se muestran en la página de Inicio.</p><div class="formgrid"></div>';
   home.parentElement.append(panel);
   const nav = document.getElementById('adminNav');
@@ -61,7 +61,7 @@
         status.textContent = error.message || 'No se pudo guardar la foto.';
         notify(status.textContent);
       } finally {
-        enable(admin.allowed() && !panel.hidden);
+        enable(admin.allowed() && authorized);
       }
     });
     show();
@@ -71,11 +71,13 @@
 
   function notify(message) { const d = document.createElement('dialog'); d.style.cssText = 'background:var(--sdl-panel,#101820);color:var(--sdl-text,#fff);border:1px solid var(--sdl-edge,#888);padding:24px;max-width:min(90vw,440px);border-radius:0'; const p=document.createElement('p'); p.textContent=message; const b=document.createElement('button'); b.className='btn'; b.textContent='Aceptar'; b.onclick=()=>d.close(); d.append(p,b); document.body.append(d); d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal(); }
   let generation = 0;
+  let authorized = false;
   async function sync() {
     const visible = admin.allowed() && !dashboard.classList.contains('hidden');
-    if (visible === !panel.hidden) return;
+    if (visible === authorized) return;
+    authorized = visible;
     const request = ++generation;
-    panel.hidden = !visible;
+    if (!visible) panel.classList.add('hidden');
     cards.forEach(card => {
       card.enable(false);
       card.input.value = '';
