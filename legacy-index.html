@@ -2249,7 +2249,7 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
 (()=>{if(document.documentElement.dataset.sdlWeb2!=='admin')return;
 const nav=document.getElementById('adminNav');if(!nav||document.getElementById('sdlNativeAdminGroups'))return;
 const groups=[['home','Resumen'],['content','Contenido'],['appearance','Portada y anuncios'],['world','Mundo interactivo'],['community','Comunidad'],['settings','Configuración']];
-const mapping={home:'home',tracks:'content',episodes:'content',stories:'content',characters:'content',gallery:'content','media-library':'content',popup:'appearance',premiere:'appearance','episode-feature':'appearance',universe:'world',tour360:'world',challenges:'world','site-editorial':'world',fanclub:'community',users:'settings',mail:'settings',settings:'settings'};
+const mapping={home:'home',tracks:'content',episodes:'content',stories:'content',characters:'content',gallery:'content','media-library':'content','cover-carousel':'appearance',popup:'appearance',premiere:'appearance','episode-feature':'appearance',universe:'world',tour360:'world',challenges:'world','site-editorial':'world',fanclub:'community',users:'settings',mail:'settings',settings:'settings'};
 const groupOf=key=>mapping[key]||(/fan|member|community|newsletter/i.test(key)?'community':/welcome|banner|cover|appearance/i.test(key)?'appearance':/user|security|setting|config/i.test(key)?'settings':'world');
 
 const bar=document.createElement('nav');bar.id='sdlNativeAdminGroups';bar.setAttribute('aria-label','Categorías de administración');nav.before(bar);const entries=new Map();let signature=null;
@@ -2286,4 +2286,14 @@ html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups .sdl-admin-dropdown
 @media(prefers-reduced-motion:reduce){#sdlNativeAdminGroups button{transition:none!important}}
 </style><style id="sdl-admin-square-cards">
 html[data-sdl-web2="admin"] #dashboard :is(.panel,.stats>*,.site-visit-stat,.notice,.toolbar .btn,#sdlNativeAdminGroups .sdl-admin-dropdown-list){border-radius:0!important}
+</style><style id="sdl-left-sidebar">
+html[data-sdl-web2="admin"] #dashboard .adgrid{display:grid!important;grid-template-columns:230px minmax(0,1fr)!important;gap:18px!important;align-items:start!important}
+html[data-sdl-web2="admin"] #dashboard .adgrid>main{width:100%!important;min-width:0!important;margin:0!important;grid-column:2!important}
+html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:flex-start!important;position:sticky!important;top:16px!important;grid-column:1!important;grid-row:1!important;width:100%!important;margin:0!important;padding:10px!important;gap:4px!important;max-height:calc(100dvh - 32px);overflow:auto!important;border:1px solid var(--sdl-edge)!important}
+html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups .sdl-admin-dropdown{flex:0 0 auto!important}
+html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups .sdl-admin-dropdown>button{justify-content:flex-start!important;min-height:42px!important}
+html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups .sdl-admin-dropdown-list{position:static!important;width:100%!important;min-width:0!important;max-width:none!important;box-shadow:none!important;padding:4px!important}
+html[data-sdl-web2="admin"] #dashboard #sdlCoverCarousel .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+html[data-sdl-web2="admin"] #dashboard #sdlCoverCarousel form{display:grid;gap:8px;min-width:0}
+@media(max-width:760px){html[data-sdl-web2="admin"] #dashboard .adgrid{grid-template-columns:minmax(0,1fr)!important}html[data-sdl-web2="admin"] #dashboard .adgrid>main{grid-column:1!important}html[data-sdl-web2="admin"] #dashboard #sdlNativeAdminGroups{position:relative!important;top:auto!important;max-height:none}}
 </style></html>
