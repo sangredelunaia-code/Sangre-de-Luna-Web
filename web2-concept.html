@@ -148,7 +148,7 @@ async function read(k){const c=config[k];const url=new URL(db+'/rest/v1/'+c.tabl
 // Biblioteca local: guarda solo referencias, no datos de usuario ni contenido.
 const libraryKey='sdl-web2-preview-favorites-v1';let favorites=new Set();try{const old=JSON.parse(localStorage.getItem(libraryKey)||'[]');if(Array.isArray(old))favorites=new Set(old.filter(x=>typeof x==='string'&&x.length<=180).slice(0,5000))}catch{}
 const itemKey=i=>i.recordId?i.type+':'+i.recordId:'';
-function persistLibrary(){try{localStorage.setItem(libraryKey,JSON.stringify([...favorites]))}catch{}}
+function persistLibrary(){try{localStorage.setItem(libraryKey,JSON.stringify([...favorites]));return true}catch{let notice=document.getElementById('sdl-library-storage-warning');if(!notice){notice=document.createElement('p');notice.id='sdl-library-storage-warning';notice.setAttribute('role','status');notice.style.cssText='position:fixed;bottom:1rem;left:1rem;right:1rem;z-index:99999;padding:1rem;background:#171717;color:#fff;border:1px solid #aaa';document.body.append(notice)}notice.textContent='No se pudo guardar tu biblioteca en este dispositivo. Los cambios se mantienen solo durante esta visita.';return false}}
 function publishedItems(){return Object.keys(config).flatMap(k=>pageData[k].items.filter(i=>i.live))}
 function updateLibrary(){pageData.favoritos.items=publishedItems().filter(i=>favorites.has(itemKey(i)))}
 pageData.favoritos={label:'TU COLECCIÓN PERSONAL',title:'Mi biblioteca',desc:'Guarda tus episodios, canciones, personajes, historias e imágenes favoritas.',image:'tour-360-salon-trono.webp',link:'/fanclub',action:'Visitar La Manada',items:[]};
