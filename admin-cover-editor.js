@@ -44,13 +44,15 @@
       preview.src = window.SDLWelcome.coverImage(url) || '/assets/' + key + '.webp';
     }
     function enable(value) {
-      input.disabled = button.disabled = !value;
+      input.disabled = !value;
+      button.disabled = !value;
     }
     card.append(preview, label, button, status);
     panel.querySelector('.formgrid').append(card);
     card.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!admin.allowed() || input.disabled || !input.files[0]) return;
+      if (!admin.allowed()) { notify('Acceso reservado al superadministrador. Vuelve a iniciar sesión.'); return; }
+      if (input.disabled || !input.files[0]) return;
       enable(false);
       status.textContent = 'Guardando…';
       try {
@@ -101,5 +103,14 @@
   new MutationObserver(sync).observe(dashboard, {attributes:true, attributeFilter:['class']});
   document.getElementById('adminNav')?.addEventListener('sdl:admin-permissions', sync);
   nav.addEventListener('click', event => { if(event.target.closest('[data-panel]')?.dataset.panel === 'cover-carousel') { if(admin.allowed()) { cards.forEach(card => { if(card.status.textContent !== 'Guardando…') card.enable(true); }); } sync(); } });
+  function refreshControls() {
+    const permitted = !!admin?.allowed() && !dashboard.classList.contains('hidden') && !panel.classList.contains('hidden');
+    if (permitted) cards.forEach(card => { if(card.status.textContent !== 'Guardando…') card.enable(true); });
+    else cards.forEach(card => card.enable(false));
+  }
+  new MutationObserver(refreshControls).observe(panel,{attributes:true,attributeFilter:['class','hidden']});
+  nav.addEventListener('sdl:admin-permissions',refreshControls);
+  document.addEventListener('click',()=>queueMicrotask(refreshControls));
   sync();
+  refreshControls();
 })();
