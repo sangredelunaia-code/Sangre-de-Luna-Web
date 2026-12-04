@@ -29,6 +29,7 @@
     label.textContent = name;
     const input = document.createElement('input');
     input.type = 'file';
+    input.id = 'cover-portrait-' + key;
     input.accept = 'image/jpeg,image/png,image/webp';
     input.required = true;
     label.append(input);
@@ -45,7 +46,7 @@
     function enable(value) {
       input.disabled = button.disabled = !value;
     }
-    card.append(preview, label, guide, button, status);
+    card.append(preview, label, button, status);
     panel.querySelector('.formgrid').append(card);
     card.addEventListener('submit', async event => {
       event.preventDefault();
@@ -79,7 +80,7 @@
     const request = ++generation;
     if (!visible) panel.classList.add('hidden');
     cards.forEach(card => {
-      card.enable(false);
+      card.enable(visible);
       card.input.value = '';
       card.status.textContent = visible ? 'Cargando…' : '';
     });
@@ -88,16 +89,17 @@
       const data = await admin.readWelcome();
       if (request !== generation) return;
       cards.forEach(card => {
-        card.show(data?.config?.coverCharacters?.[card.key]);
+        if (!card.input.files.length) card.show(data?.config?.coverCharacters?.[card.key]);
         card.status.textContent = '';
         card.enable(true);
       });
     } catch {
       if (request !== generation) return;
-      cards.forEach(card => card.status.textContent = 'Vuelve a ingresar al Admin para cargar las fotos.');
+      cards.forEach(card => { card.enable(admin.allowed()); card.status.textContent = 'No se pudo consultar la foto guardada. Puedes seleccionar una imagen; el servidor verificará los permisos al guardar.'; });
     }
   }
   new MutationObserver(sync).observe(dashboard, {attributes:true, attributeFilter:['class']});
   document.getElementById('adminNav')?.addEventListener('sdl:admin-permissions', sync);
+  nav.addEventListener('click', event => { if(event.target.closest('[data-panel]')?.dataset.panel === 'cover-carousel') { if(admin.allowed()) { cards.forEach(card => { if(card.status.textContent !== 'Guardando…') card.enable(true); }); } sync(); } });
   sync();
 })();
