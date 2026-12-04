@@ -31,7 +31,7 @@
     input.type = 'file';
     input.id = 'cover-portrait-' + key;
     input.accept = 'image/jpeg,image/png,image/webp';
-    input.required = true;
+    input.required = false;
     label.append(input);
     const guide = document.createElement('small'); guide.textContent = 'Retrato vertical 4:5 recomendado · JPG, PNG o WebP';
     input.addEventListener('change', () => { if(input.files[0]) { const url = URL.createObjectURL(input.files[0]); preview.onload = preview.onerror = () => URL.revokeObjectURL(url); preview.src = url; } });
@@ -46,17 +46,48 @@
     function enable(value) {
       input.disabled = !value;
       button.disabled = !value;
+      controls.forEach(({x})=>x.disabled=!value);
     }
-    card.append(preview, label, button, status);
+    const frame = document.createElement('canvas');
+    frame.width=300; frame.height=375; frame.style.cssText='width:100%;max-height:180px;object-fit:contain;background:#101820';
+    const controls = [['Horizontal',0,100,50],['Vertical',0,100,0],['Zoom',100,180,100]].map(([name,min,max,value])=>{
+      const l=document.createElement('label'); l.textContent=name;
+      const x=document.createElement('input'); x.type='range'; x.min=min; x.max=max; x.value=value; x.setAttribute('aria-label',name+' '+key); l.append(x); return {l,x};
+    });
+    let dirty=false;
+    function draw(canvas) {
+      if(!preview.naturalWidth)return;
+      const w=canvas.width,h=canvas.height,scale=Math.min(w/preview.naturalWidth,h/preview.naturalHeight)*Number(controls[2].x.value)/100;
+      const iw=preview.naturalWidth*scale,ih=preview.naturalHeight*scale;
+      const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);
+      ctx.drawImage(preview,(w-iw)*Number(controls[0].x.value)/100,(h-ih)*Number(controls[1].x.value)/100,iw,ih);
+    }
+    controls.forEach(({x})=>x.addEventListener('input',()=>{dirty=true;draw(frame)}));
+    preview.addEventListener('load',()=>draw(frame));
+    input.addEventListener('change',()=>{dirty=false;controls.forEach(({x},i)=>x.value=[50,0,100][i])});
+    const hint=document.createElement('small');hint.textContent='Vista previa del encuadre. Para guardar un ajuste, selecciona la foto original; se guarda una copia, sin modificar el archivo original.';
+    card.append(preview, label, frame, ...controls.map(c=>c.l),hint, button, status);
     panel.querySelector('.formgrid').append(card);
     card.addEventListener('submit', async event => {
       event.preventDefault();
       if (!admin.allowed()) { notify('Acceso reservado al superadministrador. Vuelve a iniciar sesión.'); return; }
-      if (input.disabled || !input.files[0]) return;
+      if (input.disabled || !input.files[0]) { notify('Selecciona la fotografía original antes de guardar el encuadre.'); return; }
       enable(false);
       status.textContent = 'Guardando…';
       try {
-        show(await admin.publishCover(key, input.files[0]));
+        let file=input.files[0];
+        if(dirty){
+          const bitmap=await createImageBitmap(file);
+          const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1500;
+          const scale=Math.min(1200/bitmap.width,1500/bitmap.height)*Number(controls[2].x.value)/100;
+          const w=bitmap.width*scale,h=bitmap.height*scale;
+          canvas.getContext('2d').drawImage(bitmap,(1200-w)*Number(controls[0].x.value)/100,(1500-h)*Number(controls[1].x.value)/100,w,h);bitmap.close();
+          const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+          if(!blob)throw Error('No se pudo preparar el encuadre.');
+          file=new File([blob],key+'-encuadre.png',{type:'image/png'});
+        }
+        show(await admin.publishCover(key, file));
+        dirty=false;
         input.value = '';
         status.textContent = 'Foto publicada.';
         notify('Foto publicada correctamente.');
