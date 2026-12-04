@@ -7,6 +7,7 @@
   const people = ['Chris', 'Gabriel', 'Ella', 'Varkos', 'Ethan', 'Peter'];
   const panel = document.createElement('section');
   panel.className = 'sdl-welcome-editor';
+  panel.id = 'sdlCoverCarousel';
   panel.hidden = true;
   panel.innerHTML = '<h3>Personajes de portada</h3><p class="sub">Reemplaza las fotos que se muestran en la página de Inicio.</p><div class="formgrid"></div>';
   home.append(panel);
@@ -23,6 +24,7 @@
     label.textContent = name;
     const input = document.createElement('input');
     input.type = 'file';
+    input.id = 'cover-portrait-' + key;
     input.accept = 'image/jpeg,image/png,image/webp';
     input.required = true;
     label.append(input);
@@ -66,7 +68,7 @@
     const request = ++generation;
     panel.hidden = !visible;
     cards.forEach(card => {
-      card.enable(false);
+      card.enable(visible);
       card.input.value = '';
       card.status.textContent = visible ? 'Cargando…' : '';
     });
@@ -75,13 +77,12 @@
       const data = await admin.readWelcome();
       if (request !== generation) return;
       cards.forEach(card => {
-        card.show(data?.config?.coverCharacters?.[card.key]);
-        card.status.textContent = '';
-        card.enable(true);
+        if (!card.input.files.length && card.status.textContent !== 'Guardando…') card.show(data?.config?.coverCharacters?.[card.key]);
+        if (card.status.textContent !== 'Guardando…') { card.status.textContent = ''; card.enable(admin.allowed()); }
       });
     } catch {
       if (request !== generation) return;
-      cards.forEach(card => card.status.textContent = 'Vuelve a ingresar al Admin para cargar las fotos.');
+      cards.forEach(card => { if (card.status.textContent !== 'Guardando…') { card.enable(admin.allowed()); card.status.textContent = 'No se pudo consultar la foto guardada. Puedes seleccionar una imagen; el servidor verificará los permisos al guardar.'; } });
     }
   }
   new MutationObserver(sync).observe(dashboard, {attributes:true, attributeFilter:['class']});
