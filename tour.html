@@ -38,6 +38,26 @@
 <script src="/site-visits.js" defer></script>
 <script src="/web2-cinematic.js"></script>
 <link rel="stylesheet" href="/web2-cinematic.css">
+<style>
+html[data-sdl-web2="tour"] #sdl360App .s360-top,
+html[data-sdl-web2="tour"] #tour .topbar{background:linear-gradient(180deg,var(--sdl-shadow),transparent)}
+html[data-sdl-web2="tour"] #sdl360App .s360-back{gap:6px}
+html[data-sdl-web2="tour"] #tour .topbar>.sdl-theme-slot{grid-column:1/-1;justify-self:end}
+@media(max-width:820px){
+  html[data-sdl-web2="tour"] #sdl360App .s360-top,
+  html[data-sdl-web2="tour"] #tour .topbar{grid-template-columns:auto 1fr auto;gap:8px}
+  html[data-sdl-web2="tour"] #sdl360App .s360-back,
+  html[data-sdl-web2="tour"] #tour .return{display:inline-flex;padding:0;min-width:42px;justify-content:center}
+  html[data-sdl-web2="tour"] #sdl360App .s360-back-label,
+  html[data-sdl-web2="tour"] #tour .return span{display:none}
+  html[data-sdl-web2="tour"] #sdl360App .s360-controls,
+  html[data-sdl-web2="tour"] #tour .controls{grid-column:3;grid-row:1}
+}
+@media(max-width:520px){
+  html[data-sdl-web2="tour"] #sdl360App .s360-brand div,
+  html[data-sdl-web2="tour"] #tour .brand div{display:none}
+}
+</style>
 <script src="/brand-global.js?v=1" defer></script></head>
 <body>
   <main id="tour" class="tour" aria-label="Tour virtual por las tierras de Sangre de Luna">
@@ -47,8 +67,8 @@
     <div id="sceneLoading" class="scene-loading">Abriendo panorama 360°…</div>
 
     <header class="topbar">
-      <a class="return" href="/" aria-label="Volver al sitio principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/><path d="M8 12h11"/></svg><span>Volver al sitio</span></a>
-      <div class="brand"><img src="/assets/logo-oficial.png" alt=""><div><span>SANGRE DE LUNA</span><small id="territoryBrand">TOUR DE LA CIUDADELA</small></div></div>
+      <a class="return" href="/#/tour" aria-label="Volver al catálogo de recorridos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/><path d="M8 12h11"/></svg><span>Recorridos</span></a>
+      <div class="brand"><img data-sdl-global-brand="1" src="/api/seo?route=brand-logo" alt=""><div><span>SANGRE DE LUNA</span><small id="territoryBrand">TOUR DE LA CIUDADELA</small></div></div>
       <div class="controls">
         <button id="mapButton" class="control" type="button" aria-label="Abrir mapa" title="Mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 5-3 8 3 5-3v15l-5 3-8-3-5 3Z"/><path d="M8 3v15M16 6v15"/></svg></button>
         <button id="musicButton" class="control on" type="button" aria-label="Silenciar música" title="Música ambiental"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
@@ -283,7 +303,7 @@
     selectTerritory(territories[requestedTerritory]?requestedTerritory:'citadel');updateControls();init3D();
   })();
   </script>
-<script src="/tour360-manager.js?v=web2-direct-scenes-20261129" defer></script>
+<script src="/tour360-manager.js?v=web2-immersive-360-v1" defer></script>
 <script src="/cronista-global.js" defer></script>
 <script>
 /* SANGRE DE LUNA · LYKOS VIEWPORT FIT
@@ -358,5 +378,5 @@
 </body>
 <script src="/lykos-viewport-fit.js?v=20260930-9" defer></script>
 
-<script src="/experiencia-ux.js?v=2" defer></script>
+
 </html>
