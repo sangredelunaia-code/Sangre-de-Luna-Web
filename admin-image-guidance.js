@@ -7,7 +7,7 @@ const fields={
  chFile:{size:[1200,1800],ratio:'2:3',note:'Retrato de personaje. Mantén rostro y detalles importantes en el centro.'},
  gaFile:{format:'gaFormat',note:'Arte de galería. Selecciona primero el formato.'},
  popFile:{format:'popFormat',note:'Promoción. Mantén texto y logotipos dentro del margen seguro.'},
- episodeFeatureFile:{size:[2480,660],ratio:'3.76:1',note:'Portada panorámica de episodios.'},
+ episodeFeatureFile:{size:[1920,960],ratio:'2:1',note:'Imagen de la tarjeta del último episodio en Inicio.'},
  episodePageHeaderFile:{size:[2560,630],ratio:'≈ 4:1',note:'Fondo superior; puede recortarse en móviles.'},
  sdlBookFile:{size:[1600,2400],ratio:'2:3',note:'Portada vertical del libro; no es una plantilla de impresión.'},
  fanNewsletterFile:{size:[1080,1350],ratio:'4:5',note:'Imagen de newsletter. Texto legible en móvil; conserva margen seguro.'},
