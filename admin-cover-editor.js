@@ -89,11 +89,11 @@
         savedCopy = null;
         showCopy(saved.config.coverCaptions[key]);
         status.textContent = 'Texto publicado.';
-        notify(status.textContent);
+        notify('Texto publicado', 'El texto del personaje se actualizó en la portada.');
       } catch (error) {
         if (request !== generation) return;
         status.textContent = error.message || 'No se pudo guardar el texto.';
-        notify(status.textContent);
+        notify('No se pudo guardar el texto', status.textContent);
       } finally {
         busy = false;
         refresh();
@@ -116,7 +116,7 @@
     panel.querySelector('.formgrid').append(card);
     card.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!allowed()) { notify('Acceso reservado al superadministrador. Vuelve a iniciar sesión.'); return; }
+      if (!allowed()) { notify('Acceso restringido', 'Acceso reservado al superadministrador. Vuelve a iniciar sesión.'); return; }
       if (input.disabled || !input.files[0]) return;
       const request = generation;
       busy = true;
@@ -129,11 +129,11 @@
         show(url);
         input.value = '';
         status.textContent = 'Foto publicada.';
-        notify('Foto publicada correctamente.');
+        notify('Foto publicada', 'La foto del personaje se actualizó en la portada.');
       } catch (error) {
         if (request !== generation) return;
         status.textContent = error.message || 'No se pudo guardar la foto.';
-        notify(status.textContent);
+        notify('No se pudo guardar la foto', status.textContent);
       } finally {
         busy = false;
         refresh();
@@ -145,7 +145,25 @@
     return {key, show, showCopy, refresh, status, input, revision: () => revision, resetCopy() { savedCopy = null; showCopy(); }};
   });
 
-  function notify(message) { const d = document.createElement('dialog'); d.style.cssText = 'background:var(--sdl-panel,#101820);color:var(--sdl-text,#fff);border:1px solid var(--sdl-edge,#888);padding:24px;max-width:min(90vw,440px);border-radius:0'; const p=document.createElement('p'); p.textContent=message; const b=document.createElement('button'); b.className='btn'; b.textContent='Aceptar'; b.onclick=()=>d.close(); d.append(p,b); document.body.append(d); d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal(); }
+  function notify(title, message) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'sdl-editor-message';
+    dialog.setAttribute('aria-labelledby', 'sdl-cover-message-title');
+    const heading = document.createElement('h3');
+    heading.id = 'sdl-cover-message-title';
+    heading.textContent = title;
+    const text = document.createElement('p');
+    text.textContent = message;
+    const accept = document.createElement('button');
+    accept.type = 'button';
+    accept.className = 'btn pri';
+    accept.textContent = 'Aceptar';
+    accept.onclick = () => dialog.close();
+    dialog.append(heading, text, accept);
+    dialog.addEventListener('close', () => dialog.remove(), {once: true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   let generation = 0;
   let authorized = false;
   async function sync() {
