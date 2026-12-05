@@ -128,7 +128,7 @@ const db='https://huvramoqtrorcoywipvm.supabase.co',key="sb_publishable_YAzyTWNi
 const config={
 episodios:{table:'episodes',fields:'id,season,chapter_label,title,youtube_id,cover_url,cover_path,sort_order',order:'season.desc,sort_order.asc'},
 personajes:{table:'characters',fields:'id,name,role,group_label,bio,image_url,sort_order',order:'sort_order.asc'},
-historias:{table:'stories',fields:'id,season,chapter_label,title,summary,sort_order',order:'season.desc,sort_order.asc'},
+historias:{table:'stories',fields:'id,season,chapter_label,title,summary,sort_order,cover_image_path',order:'season.desc,sort_order.asc'},
 musica:{table:'tracks',fields:'id,title,version,duration_seconds,sort_order',order:'sort_order.asc'},
 galeria:{table:'gallery_items',fields:'id,title,description,image_path,format,sort_order',order:'sort_order.asc'}
 };
@@ -141,7 +141,7 @@ function youtube(id){return /^[a-zA-Z0-9_-]{11}$/.test(String(id||''))?'https://
 function item(kind,r){let i={type:kind,live:true,recordId:String(r.id||''),season:Number(r.season||0),chapterLabel:textVal(r.chapter_label),sortOrder:Number(r.sort_order||0)};switch(kind){
 case 'episodios':i={...i,title:textVal(r.title),subtitle:'Temporada '+r.season+' · '+textVal(r.chapter_label),group:'Temporada '+r.season,img:safeImg(r.cover_url||gallery(r.cover_path),youtube(r.youtube_id)?'https://i.ytimg.com/vi/'+encodeURIComponent(r.youtube_id)+'/hqdefault.jpg':assets+'hero.webp'),href:youtube(r.youtube_id)||official+'/episodios',videoId:youtube(r.youtube_id)?r.youtube_id:'',description:youtube(r.youtube_id)?'Episodio publicado.':'Disponible en el catálogo oficial.',action:youtube(r.youtube_id)?'Ver en YouTube ↗':'Abrir catálogo oficial ↗'};break;
 case 'personajes':i={...i,title:textVal(r.name),subtitle:[r.role,r.group_label].filter(Boolean).join(' · '),group:textVal(r.group_label),img:safeImg(r.image_url,assets+'crest.webp'),href:official+'/personajes',description:textVal(r.bio),action:'Ver ficha oficial ↗'};break;
-case 'historias':i={...i,title:textVal(r.title),subtitle:'Temporada '+r.season+' · '+textVal(r.chapter_label),group:'Temporada '+r.season,img:assets+'mesa-mapa-ciudadela.webp',href:official+'/historias',description:textVal(r.summary),action:'Leer historia en el sitio oficial ↗'};break;
+case 'historias':i={...i,title:textVal(r.title),subtitle:'Temporada '+r.season+' · '+textVal(r.chapter_label),group:'Temporada '+r.season,img:safeImg(gallery(r.cover_image_path),assets+'mesa-mapa-ciudadela.webp'),href:official+'/historias',description:textVal(r.summary),action:'Leer historia en el sitio oficial ↗'};break;
 case 'musica':i={...i,title:textVal(r.title),subtitle:[r.version,Number(r.duration_seconds)>0?Math.floor(r.duration_seconds/60)+':'+String(Math.floor(r.duration_seconds%60)).padStart(2,'0'):''].filter(Boolean).join(' · '),group:textVal(r.version),img:assets+'hero.webp',href:official+'/musica',trackId:r.id,description:'Banda sonora oficial de Sangre de Luna.',action:'Ver banda sonora ↗'};break;
 case 'galeria':i={...i,title:textVal(r.title),subtitle:textVal(r.format),group:textVal(r.format),img:safeImg(gallery(r.image_path),assets+'tour-360-patio.webp'),href:official+'/galeria',description:textVal(r.description),action:'Abrir galería oficial ↗'};break;
 }return i}
