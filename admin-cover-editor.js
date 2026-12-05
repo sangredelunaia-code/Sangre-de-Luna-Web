@@ -16,7 +16,8 @@
   const link = document.createElement('button');
   link.type = 'button'; link.dataset.panel = 'cover-carousel'; link.className = 'hidden'; link.textContent = 'Carrusel de portada';
   nav.append(link);
-  const admin = window.SDLReleaseAdmin;
+  const admin = () => window.SDLReleaseAdmin;
+  const allowed = () => Boolean(admin()?.allowed());
   const cards = people.map(name => {
     const key = name.toLowerCase();
     const card = document.createElement('form');
@@ -57,6 +58,8 @@
     saveCopy.className = 'btn pri';
     saveCopy.textContent = 'Guardar texto';
     let savedCopy;
+    let busy = false;
+    let revision = 0;
 
     function showCopy(raw) {
       const copy = window.SDLWelcome.coverCopy(key, raw);
@@ -67,7 +70,7 @@
     }
 
     saveCopy.addEventListener('click', async () => {
-      if (!admin.allowed() || saveCopy.disabled) return;
+      if (!allowed() || saveCopy.disabled) return;
       const request = generation;
       const copy = Object.fromEntries(Object.entries(copyFields)
         .filter(([field, {control}]) => control.value !== savedCopy[field])
@@ -76,10 +79,12 @@
         status.textContent = 'Edita un campo antes de guardar.';
         return;
       }
+      busy = true;
+      revision++;
       status.textContent = 'Guardando…';
-      enable(false);
+      refresh();
       try {
-        const saved = await admin.publishCoverCopy(key, copy);
+        const saved = await admin().publishCoverCopy(key, copy);
         if (request !== generation) return;
         savedCopy = null;
         showCopy(saved.config.coverCaptions[key]);
@@ -90,14 +95,16 @@
         status.textContent = error.message || 'No se pudo guardar el texto.';
         notify(status.textContent);
       } finally {
-        if (request === generation) refreshControls();
+        busy = false;
+        refresh();
       }
     });
 
     function show(url) {
       preview.src = window.SDLWelcome.coverImage(url) || '/assets/' + key + '.webp';
     }
-    function enable(value) {
+    function refresh() {
+      const value = allowed() && !busy;
       input.disabled = !value;
       button.disabled = !value;
       saveCopy.disabled = !value;
@@ -109,72 +116,82 @@
     panel.querySelector('.formgrid').append(card);
     card.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!admin.allowed()) { notify('Acceso reservado al superadministrador. Vuelve a iniciar sesión.'); return; }
+      if (!allowed()) { notify('Acceso reservado al superadministrador. Vuelve a iniciar sesión.'); return; }
       if (input.disabled || !input.files[0]) return;
-      enable(false);
+      const request = generation;
+      busy = true;
+      revision++;
       status.textContent = 'Guardando…';
+      refresh();
       try {
-        show(await admin.publishCover(key, input.files[0]));
+        const url = await admin().publishCover(key, input.files[0]);
+        if (request !== generation) return;
+        show(url);
         input.value = '';
         status.textContent = 'Foto publicada.';
         notify('Foto publicada correctamente.');
       } catch (error) {
+        if (request !== generation) return;
         status.textContent = error.message || 'No se pudo guardar la foto.';
         notify(status.textContent);
       } finally {
-        enable(admin.allowed() && authorized);
+        busy = false;
+        refresh();
       }
     });
     show();
     showCopy();
-    enable(false);
-    return {key, show, showCopy, enable, status, input, resetCopy() { savedCopy = null; showCopy(); }};
+    refresh();
+    return {key, show, showCopy, refresh, status, input, revision: () => revision, resetCopy() { savedCopy = null; showCopy(); }};
   });
 
   function notify(message) { const d = document.createElement('dialog'); d.style.cssText = 'background:var(--sdl-panel,#101820);color:var(--sdl-text,#fff);border:1px solid var(--sdl-edge,#888);padding:24px;max-width:min(90vw,440px);border-radius:0'; const p=document.createElement('p'); p.textContent=message; const b=document.createElement('button'); b.className='btn'; b.textContent='Aceptar'; b.onclick=()=>d.close(); d.append(p,b); document.body.append(d); d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal(); }
   let generation = 0;
   let authorized = false;
   async function sync() {
-    const visible = admin.allowed() && !dashboard.classList.contains('hidden');
+    const visible = allowed() && !dashboard.classList.contains('hidden');
+    cards.forEach(card => card.refresh());
     if (visible === authorized) return;
     authorized = visible;
     const request = ++generation;
     if (!visible) panel.classList.add('hidden');
+    const revisions = cards.map(card => card.revision());
     cards.forEach(card => {
       card.resetCopy();
-      card.enable(visible);
       card.input.value = '';
       card.status.textContent = visible ? 'Cargando…' : '';
     });
     if (!visible) return;
-    try {
-      const data = await admin.readWelcome();
+    function applyConfig(config) {
       if (request !== generation) return;
-      cards.forEach(card => {
-        if (!card.input.files.length) card.show(data?.config?.coverCharacters?.[card.key]);
-        card.showCopy(data?.config?.coverCaptions?.[card.key]);
+      cards.forEach((card, index) => {
+        if (card.revision() !== revisions[index]) return;
+        if (!card.input.files.length) card.show(config.coverCharacters?.[card.key]);
+        card.showCopy(config.coverCaptions?.[card.key]);
         if (card.status.textContent === 'Cargando…') card.status.textContent = '';
-        refreshControls();
       });
-    } catch {
-      if (request !== generation) return;
-      cards.forEach(card => {
-        if (card.status.textContent === 'Cargando…') card.status.textContent = 'No se pudo cargar el texto publicado. Puedes editar y guardar campos por separado.';
-      });
-      refreshControls();
     }
+    // Use the same published configuration as the home page.
+    const published = window.SDLWelcome.readConfig();
+    published.then(config => { if (config) applyConfig(config); });
+    try {
+      const data = await admin().readWelcome();
+      if (data?.config) {
+        await published;
+        applyConfig(data.config);
+        return;
+      }
+      if (await published) return;
+    } catch {
+      if (await published) return;
+    }
+    if (request !== generation) return;
+    cards.forEach(card => {
+      if (card.status.textContent === 'Cargando…') card.status.textContent = 'No se pudo consultar la configuración publicada.';
+    });
   }
+
   new MutationObserver(sync).observe(dashboard, {attributes:true, attributeFilter:['class']});
   document.getElementById('adminNav')?.addEventListener('sdl:admin-permissions', sync);
-  nav.addEventListener('click', event => { if(event.target.closest('[data-panel]')?.dataset.panel === 'cover-carousel') { if(admin.allowed()) { cards.forEach(card => { if(card.status.textContent !== 'Guardando…') card.enable(true); }); } sync(); } });
-  function refreshControls() {
-    const permitted = !!admin?.allowed() && !dashboard.classList.contains('hidden') && !panel.classList.contains('hidden');
-    if (permitted) cards.forEach(card => { if(card.status.textContent !== 'Guardando…') card.enable(true); });
-    else cards.forEach(card => card.enable(false));
-  }
-  new MutationObserver(refreshControls).observe(panel,{attributes:true,attributeFilter:['class','hidden']});
-  nav.addEventListener('sdl:admin-permissions',refreshControls);
-  document.addEventListener('click',()=>queueMicrotask(refreshControls));
   sync();
-  refreshControls();
 })();
