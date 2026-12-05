@@ -1709,9 +1709,11 @@ window.SDLReleaseAdmin=Object.freeze({
    return {...previous,coverCaptions:{...captions,[key]:welcome.coverCopy(key,updated)}};
   });
  },
- async publishCover(key,file){
+ async publishCover(key,file,collection='coverCharacters'){
   const owner=await releaseSuperadmin();
-  if(!['chris','gabriel','ella','varkos','ethan','peter'].includes(key))throw Error('Personaje no válido.');
+  const homeCards=collection==='homeCardCovers';
+  const keys=homeCards?['soundtrack','gallery','game','store','fanclub','challenges','journey']:['chris','gabriel','ella','varkos','ethan','peter'];
+  if((!homeCards&&collection!=='coverCharacters')||!keys.includes(key))throw Error('Portada no válida.');
   const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
   const extension=extensions[file?.type];
   if(!extension||file.size>10*1024*1024)throw Error('Selecciona JPG, PNG o WebP de hasta 10 MB.');
@@ -1720,11 +1722,16 @@ window.SDLReleaseAdmin=Object.freeze({
   bitmap.close();
   if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');
   const bucket=sb.storage.from('site-media');
-  const path='cover-characters/'+key+'/'+crypto.randomUUID()+'.'+extension;
+  const path=(homeCards?'home-card-covers':'cover-characters')+'/'+key+'/'+crypto.randomUUID()+'.'+extension;
   const upload=await bucket.upload(path,file,{contentType:file.type,upsert:false});
   if(upload.error)throw upload.error;
   const url=bucket.getPublicUrl(path).data.publicUrl;
-  await saveSiteConfig(owner,previous=>({...previous,coverCharacters:{...previous.coverCharacters,[key]:url}}));
+  try {
+   await saveSiteConfig(owner,previous=>({...previous,[collection]:{...previous[collection],[key]:url}}));
+  } catch(error) {
+   await bucket.remove([path]);
+   throw error;
+  }
   return url;
  },
  async stageFanMedia(onProgress=()=>{}){const owner=await releaseSuperadmin();const r=await sb.from('fanclub_content').select('id,image_url,link_url,image_path,file_path,file_name,file_mime,file_size').eq('members_only',true).not('image_url','is',null).not('link_url','is',null).is('image_path',null).is('file_path',null).limit(100);if(r.error)throw r.error;const rows=r.data||[];const bucket=sb.storage.from('fanclub-content'),destination=sb.storage.from('fanclub-media');const srcPath=url=>{const u=new URL(url),prefix='/storage/v1/object/public/fanclub-content/';if(u.origin!==new URL(SB_URL).origin||!u.pathname.startsWith(prefix)||u.search||u.hash)throw Error('Ruta antigua no reconocida.');const path=decodeURIComponent(u.pathname.slice(prefix.length));if(!path||path.split('/').some(x=>!x||x==='.'||x==='..'))throw Error('Ruta antigua no válida.');return path};const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');const copy=async(src,dest)=>{const original=await bucket.download(src);if(original.error||!original.data)throw original.error||Error('Archivo original no disponible.');const expected=await hash(original.data);if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');let saved=await destination.download(dest);if(saved.error||!saved.data){const up=await destination.upload(dest,original.data,{contentType:original.data.type||'application/octet-stream',upsert:false});if(up.error)throw up.error;saved=await destination.download(dest)}if(saved.error||!saved.data||saved.data.size!==original.data.size||await hash(saved.data)!==expected)throw Error('La copia privada no coincide con el original.');return {path:dest,mime:original.data.type||'application/octet-stream',size:original.data.size}};let completed=0;const failed=[];for(const row of rows){try{if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const image=srcPath(row.image_url),file=srcPath(row.link_url),extension=x=>x.match(/\.[a-zA-Z0-9]{1,8}$/)?.[0].toLowerCase()||'';const a=await copy(image,'release-v1/'+row.id+'/cover'+extension(image)),z=await copy(file,'release-v1/'+row.id+'/file'+extension(file));if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const update=await sb.from('fanclub_content').update({image_path:a.path,file_path:z.path,file_name:row.file_name||file.split('/').pop(),file_mime:z.mime,file_size:z.size,updated_at:new Date().toISOString()}).eq('id',row.id).eq('members_only',true).eq('image_url',row.image_url).eq('link_url',row.link_url).is('image_path',null).is('file_path',null).select('id').single();if(update.error||!update.data)throw update.error||Error('El registro cambió durante la migración.');completed++;}catch(e){failed.push({id:row.id,message:e.message||'No se pudo completar'});}onProgress({completed,failed:failed.length,total:rows.length})}return {completed,failed,total:rows.length}}
@@ -2262,7 +2269,7 @@ async function loadPublicSafe(){try{await loadPublic()}catch{}}
 (()=>{if(document.documentElement.dataset.sdlWeb2!=='admin')return;
 const nav=document.getElementById('adminNav');if(!nav||document.getElementById('sdlNativeAdminGroups'))return;
 const groups=[['home','Resumen'],['content','Contenido'],['appearance','Portada y anuncios'],['world','Mundo interactivo'],['community','Comunidad'],['settings','Configuración']];
-const mapping={home:'home',tracks:'content',episodes:'content',stories:'content',characters:'content',gallery:'content','media-library':'content','cover-carousel':'appearance',popup:'appearance',premiere:'appearance','episode-feature':'appearance',universe:'world',tour360:'world',challenges:'world','site-editorial':'world',fanclub:'community',users:'settings',mail:'settings',settings:'settings'};
+const mapping={home:'home',tracks:'content',episodes:'content',stories:'content',characters:'content',gallery:'content','media-library':'content','cover-carousel':'appearance','home-card-covers':'appearance',popup:'appearance',premiere:'appearance','episode-feature':'appearance',universe:'world',tour360:'world',challenges:'world','site-editorial':'world',fanclub:'community',users:'settings',mail:'settings',settings:'settings'};
 const groupOf=key=>mapping[key]||(/fan|member|community|newsletter/i.test(key)?'community':/welcome|banner|cover|appearance/i.test(key)?'appearance':/user|security|setting|config/i.test(key)?'settings':'world');
 
 const bar=document.createElement('nav');bar.id='sdlNativeAdminGroups';bar.setAttribute('aria-label','Categorías de administración');nav.before(bar);const entries=new Map();let signature=null;
