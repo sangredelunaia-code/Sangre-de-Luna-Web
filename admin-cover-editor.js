@@ -1,4 +1,4 @@
-/* Photos shown in the character selector on the home page. */
+/* Photos and captions shown in the character selector on the home page. */
 (() => {
   const dashboard = document.getElementById('dashboard');
   const home = dashboard?.querySelector('[data-page="home"]');
@@ -56,24 +56,32 @@
     saveCopy.type = 'button';
     saveCopy.className = 'btn pri';
     saveCopy.textContent = 'Guardar texto';
-    let copyReady = false;
+    let savedCopy;
 
     function showCopy(raw) {
       const copy = window.SDLWelcome.coverCopy(key, raw);
       Object.entries(copyFields).forEach(([field, {control}]) => {
-        control.value = copy[field];
+        if (!savedCopy || control.value === savedCopy[field]) control.value = copy[field];
       });
+      savedCopy = copy;
     }
 
     saveCopy.addEventListener('click', async () => {
       if (!admin.allowed() || saveCopy.disabled) return;
       const request = generation;
-      const copy = Object.fromEntries(Object.entries(copyFields).map(([field, {control}]) => [field, control.value]));
+      const copy = Object.fromEntries(Object.entries(copyFields)
+        .filter(([field, {control}]) => control.value !== savedCopy[field])
+        .map(([field, {control}]) => [field, control.value]));
+      if (!Object.keys(copy).length) {
+        status.textContent = 'Edita un campo antes de guardar.';
+        return;
+      }
       status.textContent = 'Guardando…';
       enable(false);
       try {
         const saved = await admin.publishCoverCopy(key, copy);
         if (request !== generation) return;
+        savedCopy = null;
         showCopy(saved.config.coverCaptions[key]);
         status.textContent = 'Texto publicado.';
         notify(status.textContent);
@@ -92,7 +100,7 @@
     function enable(value) {
       input.disabled = !value;
       button.disabled = !value;
-      saveCopy.disabled = !value || !copyReady;
+      saveCopy.disabled = !value;
       Object.values(copyFields).forEach(({control}) => {
         control.disabled = saveCopy.disabled;
       });
@@ -118,8 +126,9 @@
       }
     });
     show();
+    showCopy();
     enable(false);
-    return {key, show, showCopy, enable, status, input, setCopyReady(value) { copyReady = value; }};
+    return {key, show, showCopy, enable, status, input, resetCopy() { savedCopy = null; showCopy(); }};
   });
 
   function notify(message) { const d = document.createElement('dialog'); d.style.cssText = 'background:var(--sdl-panel,#101820);color:var(--sdl-text,#fff);border:1px solid var(--sdl-edge,#888);padding:24px;max-width:min(90vw,440px);border-radius:0'; const p=document.createElement('p'); p.textContent=message; const b=document.createElement('button'); b.className='btn'; b.textContent='Aceptar'; b.onclick=()=>d.close(); d.append(p,b); document.body.append(d); d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal(); }
@@ -132,7 +141,7 @@
     const request = ++generation;
     if (!visible) panel.classList.add('hidden');
     cards.forEach(card => {
-      card.setCopyReady(false);
+      card.resetCopy();
       card.enable(visible);
       card.input.value = '';
       card.status.textContent = visible ? 'Cargando…' : '';
@@ -144,13 +153,15 @@
       cards.forEach(card => {
         if (!card.input.files.length) card.show(data?.config?.coverCharacters?.[card.key]);
         card.showCopy(data?.config?.coverCaptions?.[card.key]);
-        card.setCopyReady(true);
-        card.status.textContent = '';
-        card.enable(true);
+        if (card.status.textContent === 'Cargando…') card.status.textContent = '';
+        refreshControls();
       });
     } catch {
       if (request !== generation) return;
-      cards.forEach(card => { card.enable(admin.allowed()); card.status.textContent = 'No se pudo consultar la foto guardada. Vuelve a iniciar sesión para cargar el texto guardado.'; });
+      cards.forEach(card => {
+        if (card.status.textContent === 'Cargando…') card.status.textContent = 'No se pudo cargar el texto publicado. Puedes editar y guardar campos por separado.';
+      });
+      refreshControls();
     }
   }
   new MutationObserver(sync).observe(dashboard, {attributes:true, attributeFilter:['class']});
