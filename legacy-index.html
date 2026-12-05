@@ -1698,9 +1698,16 @@ window.SDLReleaseAdmin=Object.freeze({
  async publishWelcome(raw){const owner=await releaseSuperadmin(),W=window.SDLWelcome;if(!W)throw Error('Editor de bienvenida no disponible.');const c=W.normalize(raw);for(const k of ['background','mobile','logo']){if(c[k].startsWith('data:image/')){const blob=await fetch(c[k]).then(r=>r.blob());if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||blob.size>10*1024*1024)throw Error('Imagen no válida.');if(await releaseSuperadmin()!==owner)throw Error('La sesión cambió.');const extension=blob.type==='image/jpeg'?'jpg':blob.type.split('/')[1],path='welcome/'+k+'/'+crypto.randomUUID()+'.'+extension;const up=await sb.storage.from('site-media').upload(path,blob,{contentType:blob.type,upsert:false});if(up.error)throw up.error;c[k]=sb.storage.from('site-media').getPublicUrl(path).data.publicUrl}}return saveSiteConfig(owner,previous=>({...previous,...c}))},
  async publishCoverCopy(key,raw){
   const owner=await releaseSuperadmin();
-  const copy=window.SDLWelcome.coverCopy(key,raw);
-  if(!copy)throw Error('Personaje no válido.');
-  return saveSiteConfig(owner,previous=>({...previous,coverCaptions:{...previous.coverCaptions,[key]:copy}}));
+  const welcome=window.SDLWelcome;
+  if(!welcome.coverCopy(key))throw Error('Personaje no válido.');
+  return saveSiteConfig(owner,previous=>{
+   const captions=previous.coverCaptions;
+   const updated={...captions?.[key]};
+   for(const field of ['name','role','quote']){
+    if(typeof raw?.[field]==='string')updated[field]=raw[field];
+   }
+   return {...previous,coverCaptions:{...captions,[key]:welcome.coverCopy(key,updated)}};
+  });
  },
  async publishCover(key,file){
   const owner=await releaseSuperadmin();
