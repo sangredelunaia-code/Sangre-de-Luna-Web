@@ -5,6 +5,16 @@ const defaults=Object.freeze({enabled:true,frequency:'session',fadeDuration:0.7,
 const cloudAsset="/brand/web2-cloud-v1.webp";
 const draftKey='sdl-welcome-draft-v1',seenKey='sdl-welcome-seen-v1';
 function media(value,fallback=''){if(typeof value!=='string')return fallback;const v=value.trim();if(!v)return fallback;if(/^\/(?!\/)[a-zA-Z0-9/_.,%~-]+$/.test(v))return v;try{const u=new URL(v);if(u.protocol==='https:'&&!u.username&&!u.password)return u.href}catch{}return fallback}
+const coverDefaults = [["Chris","Alfa de la Manada","Un juramento, una responsabilidad, un destino."],["Gabriel","Beta del Alfa","La lealtad no necesita ser demostrada con palabras."],["Ella","Protagonista","La fortaleza también nace de la esperanza."],["Varkos","La Manada","El honor permanece cuando todo cambia."],["Ethan","La Manada","Cada decisión deja una huella."],["Peter","La Manada","La hermandad se construye con lealtad."]];
+function coverCopy(key, raw) {
+  const fallback = coverDefaults.find(([name]) => name.toLowerCase() === key);
+  if (!fallback) return null;
+  return Object.fromEntries(['name', 'role', 'quote'].map((field, index) => {
+    const limit = field === 'quote' ? 220 : 70;
+    const value = typeof raw?.[field] === 'string' ? raw[field].trim().slice(0, limit) : '';
+    return [field, value || fallback[index]];
+  }));
+}
 function coverImage(value){return media(value)}
 function normalize(raw){const r=raw&&typeof raw==='object'?raw:{};const result={...defaults};for(const k of ['enabled','particles','animation','campaign','clouds','stars','sun','moonGlow'])if(typeof r[k]==='boolean')result[k]=r[k];if(typeof r.clouds!=='boolean'&&typeof r.animation==='boolean')result.clouds=r.animation;if(['session','day','always','campaign'].includes(r.frequency))result.frequency=r.frequency;const fade=Number(r.fadeDuration);if(Number.isFinite(fade)&&fade>=0.2&&fade<=2)result.fadeDuration=fade;for(const k of ['phrase','button'])if(typeof r[k]==='string'&&r[k].trim())result[k]=r[k].trim().slice(0,k==='phrase'?220:70);for(const k of ['background','mobile','logo','video','music'])result[k]=(['background','mobile','logo'].includes(k)&&typeof r[k]==='string'&&r[k].length<=(k==='logo'?14000000:1800000)&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(r[k]))?r[k]:media(r[k],defaults[k]);return result}
 function readDraft(){try{return normalize(JSON.parse(localStorage.getItem(draftKey)||'null'))}catch{return normalize(null)}}
@@ -14,7 +24,7 @@ async function fetchPublished(){const controller=new AbortController(),timer=set
 let published;
 function readConfig(){return published ||= fetchPublished()}
 async function readPublished(){return normalize(await readConfig())}
-window.SDLWelcome=Object.freeze({defaults,normalize,readDraft,writeDraft,readPublished,readConfig,coverImage,shouldShow,draftKey,showPreview:c=>renderWelcome(normalize(c),true,'')});
+window.SDLWelcome=Object.freeze({defaults,normalize,readDraft,writeDraft,readPublished,readConfig,coverImage,coverCopy,shouldShow,draftKey,showPreview:c=>renderWelcome(normalize(c),true,'')});
 async function ready(){
  if(!document.documentElement.hasAttribute('data-sdl-welcome'))return;
  const q=new URLSearchParams(location.search),preview=q.get('welcome-preview')==='1';if(q.has('admin')||!['/','/index.html','/web2-concept.html','/web2-concept'].includes(location.pathname)||!['','#/inicio','#inicio'].includes(location.hash))return;const c=preview?readDraft():await readPublished();
