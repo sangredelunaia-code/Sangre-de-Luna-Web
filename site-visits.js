@@ -1,6 +1,11 @@
 /* Conteo de visitas públicas: incrementa en cada carga o recarga de página. */
 (()=>{
   if(new URLSearchParams(location.search).has('admin'))return;
+  try {
+    if (localStorage.getItem('sdl-privacy-visit-counting') !== 'allowed') return;
+  } catch {
+    return;
+  }
   const configUrl='https://huvramoqtrorcoywipvm.supabase.co/functions/v1/site-config';
   (async()=>{
     try{
