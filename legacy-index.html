@@ -1712,7 +1712,7 @@ window.SDLReleaseAdmin=Object.freeze({
  async publishCover(key,file,collection='coverCharacters'){
   const owner=await releaseSuperadmin();
   const homeCards=collection==='homeCardCovers';
-  const keys=homeCards?['soundtrack','gallery','game','store','fanclub','challenges','journey','characters-header']:['chris','gabriel','ella','varkos','ethan','peter'];
+  const keys=homeCards?['soundtrack','gallery','game','store','fanclub','challenges','journey','characters-header','episodios-header','historias-header','musica-header','galeria-header','universo-header','multimedia-header','manada-header','tour-header','mapa-header','viaje-header','desafios-header']:['chris','gabriel','ella','varkos','ethan','peter'];
   if((!homeCards&&collection!=='coverCharacters')||!keys.includes(key))throw Error('Portada no válida.');
   const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
   const extension=extensions[file?.type];
