@@ -12,7 +12,18 @@
       ['journey', 'Mi viaje', 'credencial-lobo-luna.webp']
     ],
     'Encabezados de sección': [
-      ['characters-header', 'Personajes · Conoce a los protagonistas', 'chris.webp']
+      ['characters-header', 'Personajes · Conoce a los protagonistas', 'chris.webp'],
+      ['episodios-header', 'Episodios', 'mesa-mapa-ciudadela.webp'],
+      ['historias-header', 'Historias', 'mesa-mapa-ciudadela.webp'],
+      ['musica-header', 'Música', 'hero.webp'],
+      ['galeria-header', 'Galería', 'tour-360-patio.webp'],
+      ['universo-header', 'Universo', 'tour-360-dron.webp'],
+      ['multimedia-header', 'Multimedia', 'tour-360-patio.webp'],
+      ['manada-header', 'La Manada', 'tour-360-salon-trono.webp'],
+      ['tour-header', 'Recorridos 360°', 'tour-360-dron.webp'],
+      ['mapa-header', 'Mapa', 'mapa-tierras-sangre-de-luna.webp'],
+      ['viaje-header', 'Mi viaje', 'tour-360-dron.webp'],
+      ['desafios-header', 'Desafíos', 'hero.webp']
     ]
   };
   const welcome = window.SDLWelcome;
@@ -89,7 +100,7 @@
       const status = document.createElement('small');
       status.setAttribute('role', 'status');
       const guide = document.createElement('small');
-      const isHeader = key === 'characters-header';
+      const isHeader = key.endsWith('-header');
       guide.textContent = isHeader ? '1920 × 800 px · 12:5 recomendado' : '1280 × 720 px · 16:9 recomendado';
       if (isHeader) {
         image.style.aspectRatio = '12 / 5';
@@ -124,7 +135,7 @@
           file.value = '';
           show();
           status.textContent = 'Portada publicada.';
-          notice('Portada publicada', isHeader ? 'El encabezado de Personajes se actualizó.' : title + ' se actualizó en Inicio.');
+          notice('Portada publicada', isHeader ? 'La portada de ' + title + ' se actualizó.' : title + ' se actualizó en Inicio.');
         } catch (error) {
           status.textContent = error.message || 'No se pudo guardar la portada.';
           notice('No se pudo guardar la portada', status.textContent);
