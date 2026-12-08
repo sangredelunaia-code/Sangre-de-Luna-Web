@@ -10,6 +10,9 @@
       ['fanclub', 'Fan Club', 'credencial-diseno-oficial.webp'],
       ['challenges', 'Desafíos', 'lykos-guardian-approved.webp'],
       ['journey', 'Mi viaje', 'credencial-lobo-luna.webp']
+    ],
+    'Encabezados de sección': [
+      ['characters-header', 'Personajes · Conoce a los protagonistas', 'chris.webp']
     ]
   };
   const welcome = window.SDLWelcome;
@@ -34,11 +37,11 @@
   tab.type = 'button';
   tab.dataset.panel = 'home-card-covers';
   tab.className = 'hidden';
-  tab.textContent = 'Portadas de Inicio';
+  tab.textContent = 'Portadas de Inicio y secciones';
   const panel = document.createElement('section');
   panel.className = 'panel hidden sdl-welcome-editor';
   panel.dataset.page = tab.dataset.panel;
-  panel.innerHTML = '<h2>Portadas de Inicio</h2><p class="sub">Tamaño recomendado: 1280 × 720 px · 16:9. JPG, PNG o WebP de hasta 10 MB.</p>';
+  panel.innerHTML = '<h2>Portadas de Inicio y secciones</h2><p class="sub">JPG, PNG o WebP de hasta 10 MB.</p>';
   const refresh = [];
 
   function notice(title, message) {
@@ -85,7 +88,14 @@
       save.textContent = 'Guardar portada';
       const status = document.createElement('small');
       status.setAttribute('role', 'status');
-      form.append(image, label, save, status);
+      const guide = document.createElement('small');
+      const isHeader = key === 'characters-header';
+      guide.textContent = isHeader ? '1920 × 800 px · 12:5 recomendado' : '1280 × 720 px · 16:9 recomendado';
+      if (isHeader) {
+        image.style.aspectRatio = '12 / 5';
+        image.style.objectPosition = 'center 40%';
+      }
+      form.append(image, label, guide, save, status);
       grid.append(form);
 
       let saved = '/assets/' + defaultImage, preview = '', busy = false;
@@ -114,7 +124,7 @@
           file.value = '';
           show();
           status.textContent = 'Portada publicada.';
-          notice('Portada publicada', title + ' se actualizó en Inicio.');
+          notice('Portada publicada', isHeader ? 'El encabezado de Personajes se actualizó.' : title + ' se actualizó en Inicio.');
         } catch (error) {
           status.textContent = error.message || 'No se pudo guardar la portada.';
           notice('No se pudo guardar la portada', status.textContent);
