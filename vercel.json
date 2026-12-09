@@ -15,6 +15,17 @@
   },
   "redirects": [
     {
+      "source": "/fanclub",
+      "missing": [{"type": "query", "key": "contenido", "value": "1"}],
+      "destination": "/la-manada/acceso",
+      "permanent": false
+    },
+    {
+      "source": "/fanclub.html",
+      "destination": "/la-manada/acceso",
+      "permanent": false
+    },
+    {
       "source": "/libro",
       "destination": "/#/libro",
       "permanent": false

@@ -328,7 +328,7 @@ function tourView(content){
 function mountManada(content){
  const hero=interior.querySelector('.inside-copy');
  const route=location.pathname.replace(/\/$/,'');
- const privateRoute=route==='/la-manada'||route==='/la-manada.html'||route.startsWith('/la-manada/');
+ const privateRoute=route==='/la-manada'||route==='/la-manada.html'||(route.startsWith('/la-manada/')&&route!=='/la-manada/acceso');
  const url=new URL(privateRoute?location.pathname:'/fanclub',location.origin);
  if(document.documentElement.dataset.sdlManadaEntry)url.search=location.search;
  url.searchParams.set('contenido','1');
