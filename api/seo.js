@@ -18,6 +18,7 @@ const IMAGE=SITE+'/api/seo?route=brand-logo';
 const pages={
   home:{file:'index.html',path:'/',title:'Sangre de Luna | Serie Épica y Mundo Interactivo',description:'Sangre de Luna es una serie cinematográfica de fantasía épica donde reinos, linajes, alianzas y secretos despiertan antiguos conflictos. Mira los episodios, lee las historias, explora mapas y tours 360° y únete a La Manada.'},
   personajes:{file:'index.html',path:'/personajes',section:'personajes',title:'Personajes de Sangre de Luna | Conoce la Manada',description:'En el mundo de Sangre de Luna, reinos, linajes y alianzas se sostienen por quienes los defienden. Conoce a los personajes de la serie y descubre sus historias dentro del universo oficial.'},
+  libro:{file:'index.html',path:'/libro',title:'El libro de Sangre de Luna | El origen de la manada',description:'Conoce El origen de la manada, el primer libro de Sangre de Luna.'},
   historias:{file:'index.html',path:'/historias',section:'historias',title:'Historias de Sangre de Luna | Lee el Universo Oficial',description:'Sangre de Luna narra un mundo de linajes, alianzas, secretos y antiguos conflictos. Lee las historias oficiales y descubre cómo evoluciona la serie capítulo a capítulo.'},
   episodios:{file:'index.html',path:'/episodios',section:'episodios',title:'Sangre de Luna | Mira la Serie y sus Episodios',description:'Sangre de Luna es una serie cinematográfica de fantasía épica sobre reinos, linajes, alianzas y secretos. Mira los episodios y sigue su historia capítulo a capítulo.'},
   musica:{file:'index.html',path:'/musica',section:'musica',title:'Música de Sangre de Luna | Sonidos del Universo',description:'La música acompaña los reinos, alianzas y momentos que construyen el mundo de Sangre de Luna. Escucha las canciones y temas del universo oficial de la serie.'},
@@ -30,7 +31,7 @@ const pages={
 };
 
 const pathAliases={
-  '/':'home','/index':'home','/index.html':'home','/personajes':'personajes','/historias':'historias',
+  '/':'home','/index':'home','/index.html':'home','/personajes':'personajes','/historias':'historias','/libro':'libro','/libro.html':'libro',
   '/episodios':'episodios','/musica':'musica','/galeria':'galeria','/desafios':'desafios',
   '/fanclub':'fanclub','/fanclub.html':'fanclub','/mapa':'mapa','/mapa.html':'mapa',
   '/tour':'tour','/tour.html':'tour','/viaje':'viaje','/viaje.html':'viaje'
@@ -131,7 +132,7 @@ function inject(html,p){
   return html.replace(/<\/head>/i,`${meta}${structured}${focus}</head>`);
 }
 
-const web2Sections=Object.freeze({home:'inicio',personajes:'personajes',historias:'historias',episodios:'episodios',musica:'musica',galeria:'galeria'});
+const web2Sections=Object.freeze({home:'inicio',personajes:'personajes',historias:'historias',episodios:'episodios',musica:'musica',galeria:'galeria',libro:'libro'});
 function web2Entry(html,key){
   if(!Object.hasOwn(web2Sections,key))throw new Error('Invalid WEB2 route');
   if(!html.includes('data-edition="silver"')||!html.includes('id="search-results"'))throw new Error('Missing approved WEB2 shell');
