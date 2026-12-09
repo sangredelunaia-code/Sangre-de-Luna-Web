@@ -74,7 +74,8 @@
     document.documentElement.classList.add('sdl-manada-embedded');
     css.textContent+=`
       html.sdl-manada-embedded,html.sdl-manada-embedded body{min-height:0;height:auto;overflow:hidden!important;background:transparent!important}
-      html.sdl-manada-embedded body :is(header,.sdl-common-header,#portal,footer,.sdl-manada-head,.sdl-manada-brand){display:none!important}
+      html.sdl-manada-embedded body :is(header,.sdl-common-header,#portal,footer,.sdl-ux-dock,.sdl-manada-head,.sdl-manada-brand),
+      html.sdl-manada-embedded body.sdl-has-shared-header > header.sdl-common-header.top{display:none!important}
       html.sdl-manada-embedded .sdl-manada-frame{display:block;min-height:0;background:transparent}
       html.sdl-manada-embedded .sdl-manada-nav{position:static;min-height:0;padding:0;border:0;background:transparent}
       html.sdl-manada-embedded .sdl-manada-nav nav{display:flex;flex-wrap:wrap;padding:6px 0}
@@ -92,6 +93,16 @@
     });
   }
   document.head.appendChild(css);
+  if(embedded){
+    const hideChrome=()=>{
+      document.querySelectorAll('header.sdl-common-header,.sdl-ux-dock').forEach(element=>{
+        element.hidden=true;
+        element.style.setProperty('display','none','important');
+      });
+    };
+    hideChrome();
+    new MutationObserver(hideChrome).observe(document.body,{childList:true,subtree:true});
+  }
 
   const revealAccess=()=>{document.getElementById('portal')?.classList.add('out','hidden');document.body.classList.remove('locked');requestAnimationFrame(()=>document.getElementById('fanMemberCard')?.scrollIntoView({behavior:'smooth',block:'center'}))};
 
