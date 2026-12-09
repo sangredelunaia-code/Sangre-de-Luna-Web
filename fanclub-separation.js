@@ -13,6 +13,7 @@
 
   document.documentElement.classList.add(isPrivate?'sdl-manada-private':'sdl-fanclub-access');
   if(isPrivate)document.documentElement.dataset.manadaPage=page||'portal';
+  if(!publicChallenges)document.documentElement.classList.add('sdl-manada-web2');
 
   const css=document.createElement('style');
   css.textContent=`
@@ -34,34 +35,37 @@
   html.sdl-manada-private[data-manada-page="contenidos"] .fan-content:hover{transform:translateY(-3px);border-color:#5f9bc3;box-shadow:0 16px 38px rgba(0,0,0,.24)}
   @media(max-width:760px){.sdl-manada-cards{grid-template-columns:1fr}.sdl-manada-card{min-height:285px}.sdl-private-credential{padding:36px 0}html.sdl-manada-private[data-manada-page="contenidos"] #zona{padding-top:20px!important}html.sdl-manada-private[data-manada-page="contenidos"] #zona .head{margin-bottom:14px!important}html.sdl-manada-private[data-manada-page="contenidos"] #zona .head h2{font-size:clamp(2rem,9vw,2.8rem)}}@media(max-width:440px){.sdl-manada-card{min-height:260px}.sdl-manada-card-body{padding:21px}}
 
-  html.sdl-manada-private[data-manada-page="contenidos"] body {background:#0b0b0c;color:#f5eee3;}
-  html.sdl-manada-private[data-manada-page="contenidos"] :is(header.top,.sdl-common-header,.manada-hero){display:none!important;}
+  .sdl-manada-web2 body.locked{overflow:auto;}
+  .sdl-manada-web2 :is(header.top,.sdl-common-header,#portal,.manada-hero,.sdl-private-page-head){display:none!important;}
   html.sdl-manada-private[data-manada-page="contenidos"] body.sdl-archive-guest #zona{display:none!important;}
-  .sdl-archive-frame{--archive-gold:var(--lunar-d3a06a,#d3a06a);--archive-line:rgba(211,160,106,.24);display:grid;grid-template-columns:minmax(185px,208px) minmax(0,1fr);min-height:100vh;background:#0a0a0b;color:#f4ebde;font-family:system-ui,sans-serif;}
-  .sdl-archive-nav{align-self:start;position:sticky;top:0;display:grid;align-content:start;gap:24px;min-height:100vh;padding:25px 16px;border-right:1px solid var(--archive-line);background:#100f11;}
-  .sdl-archive-brand{display:flex;align-items:center;gap:9px;color:#faf3e6;font-size:12px;font-weight:800;letter-spacing:.05em;line-height:1.3;}
-  .sdl-archive-brand img{width:48px;height:48px;object-fit:contain;}
-  .sdl-archive-nav nav{display:grid;gap:5px;}
-  .sdl-archive-nav nav a{display:block;border:1px solid transparent;border-radius:8px;padding:11px 10px;font-size:13px;color:#d8ccbb;text-decoration:none;}
-  .sdl-archive-nav nav a:hover,.sdl-archive-nav nav a[aria-current="page"]{border-color:var(--archive-line);background:#d3a06a14;color:#ffe4bd;}
-  .sdl-archive-stage{min-width:0;}
-  .sdl-archive-head{display:grid;align-content:end;min-height:clamp(265px,38vw,460px);padding:clamp(22px,5vw,82px);border-bottom:1px solid var(--archive-line);background:linear-gradient(90deg,#090809f2 0%,#090809a8 53%,#0908092e 100%),linear-gradient(0deg,#0a0a0b 0%,transparent 65%),url('/assets/tour-360-salon-trono.webp') center 48%/cover;}
-  .sdl-archive-head .ey{color:var(--archive-gold);font-size:11px;letter-spacing:.19em;font-weight:800;}
-  .sdl-archive-head h1{font:750 clamp(2.2rem,6vw,5.1rem)/.98 system-ui,sans-serif;letter-spacing:-.055em;margin:12px 0 14px;max-width:12ch;color:#fff4df;}
-  .sdl-archive-head p{font-size:clamp(.95rem,1.45vw,1.15rem);line-height:1.55;max-width:57ch;margin:0;color:#ded1bf;}
-  .sdl-archive-frame #fanMain{width:100%;min-width:0;margin:0;}
-  .sdl-archive-frame #fanMain :is(#acceso,#zona){background:#0a0a0b;border:0;}
-  .sdl-archive-frame #fanMain :is(#acceso,#zona)>.w{max-width:1360px;margin:0 auto;padding-inline:clamp(18px,4.5vw,72px);}
-  .sdl-archive-frame #zona .head h2{color:#f4ebde;}
-  .sdl-archive-frame :is(.fan-card,.fan-content,.fan-content-filter input,.fan-content-filter select){border-color:var(--archive-line)!important;background:#151318!important;color:#f4ebde;}
-  .sdl-archive-frame :is(a,button,input,select):focus-visible{outline:2px solid #f3cf95;outline-offset:3px;}
+  .sdl-manada-frame{--manada-accent:var(--sdl-accent,#d3a06a);--manada-edge:var(--sdl-edge,#d3a06a3d);display:grid;grid-template-columns:minmax(185px,208px) minmax(0,1fr);min-height:100vh;background:#0a0a0b;color:#f4ebde;font-family:system-ui,sans-serif;}
+  .sdl-manada-nav{align-self:start;position:sticky;top:0;display:grid;align-content:start;gap:24px;min-height:100vh;padding:25px 16px;border-right:1px solid var(--manada-edge);background:#100f11;}
+  .sdl-manada-brand{display:flex;align-items:center;gap:9px;color:#faf3e6;font-size:12px;font-weight:800;letter-spacing:.05em;line-height:1.3;}
+  .sdl-manada-brand img{width:48px;height:48px;object-fit:contain;}
+  .sdl-manada-nav nav{display:grid;gap:5px;}
+  .sdl-manada-nav nav a{display:block;border:1px solid transparent;border-radius:8px;padding:11px 10px;font-size:13px;color:#d8ccbb;text-decoration:none;}
+  .sdl-manada-nav nav a:hover,.sdl-manada-nav nav a[aria-current="page"]{border-color:var(--manada-edge);background:#d3a06a14;color:#ffe4bd;}
+  .sdl-manada-stage{min-width:0;}
+  .sdl-manada-head{display:grid;align-content:end;min-height:clamp(265px,38vw,460px);padding:clamp(22px,5vw,82px);border-bottom:1px solid var(--manada-edge);background:linear-gradient(90deg,#090809f2 0%,#090809a8 53%,#0908092e 100%),linear-gradient(0deg,#0a0a0b 0%,transparent 65%),var(--manada-cover) center 48%/cover;}
+  .sdl-manada-head .ey{color:var(--manada-accent);font-size:11px;letter-spacing:.19em;font-weight:800;}
+  .sdl-manada-head h1{font:750 clamp(2.2rem,6vw,5.1rem)/.98 system-ui,sans-serif;letter-spacing:-.055em;margin:12px 0 14px;max-width:12ch;color:var(--sdl-bright,#fff4df);}
+  .sdl-manada-head p{font-size:clamp(.95rem,1.45vw,1.15rem);line-height:1.55;max-width:57ch;margin:0;color:var(--sdl-muted,#ded1bf);}
+  .sdl-manada-head .toolbar{margin-top:22px;}
+  .sdl-manada-head .btn{border-radius:8px;border:1px solid var(--manada-edge);background:var(--sdl-panel,#151318);color:var(--sdl-text,#f4ebde);}
+  .sdl-manada-head .btn.pri{background:var(--sdl-bright,#ffe4bd);color:#100c08;}
+  .sdl-manada-frame #fanMain{width:100%;min-width:0;margin:0;}
+  .sdl-manada-frame #fanMain :is(#acceso,#zona){background:#0a0a0b;border:0;}
+  .sdl-manada-frame #fanMain :is(#acceso,#zona)>.w{max-width:1360px;margin:0 auto;padding-inline:clamp(18px,4.5vw,72px);}
+  .sdl-manada-frame #zona .head h2{color:#f4ebde;}
+  .sdl-manada-frame :is(.fan-card,.fan-content,.fan-content-filter input,.fan-content-filter select){border-color:var(--manada-edge)!important;background:#151318!important;color:#f4ebde;}
+  .sdl-manada-frame :is(a,button,input,select):focus-visible{outline:2px solid #f3cf95;outline-offset:3px;}
   @media(max-width:720px){
-    .sdl-archive-frame{display:block;}
-    .sdl-archive-nav{position:relative;min-height:auto;gap:9px;border-right:0;border-bottom:1px solid var(--archive-line);padding:10px 15px;}
-    .sdl-archive-brand img{width:36px;height:36px;}
-    .sdl-archive-nav nav{display:flex;flex-wrap:wrap;gap:5px;}
-    .sdl-archive-nav nav a{padding:8px 9px;}
-    .sdl-archive-head{min-height:250px;background-position:center;}
+    .sdl-manada-frame{display:block;}
+    .sdl-manada-nav{position:relative;min-height:auto;gap:9px;border-right:0;border-bottom:1px solid var(--manada-edge);padding:10px 15px;}
+    .sdl-manada-brand img{width:36px;height:36px;}
+    .sdl-manada-nav nav{display:flex;flex-wrap:wrap;gap:5px;}
+    .sdl-manada-nav nav a{padding:8px 9px;}
+    .sdl-manada-head{min-height:250px;background-position:center;}
   }
   `;
   document.head.appendChild(css);
@@ -129,29 +133,47 @@
   }
 
 
-  function useArchiveLayout(main){
-    if(!main||document.querySelector('.sdl-archive-frame'))return;
+  const privatePages={
+    credencial:['Mi credencial','Consulta tus datos de miembro, tu código QR y las opciones de impresión.'],
+    desafios:['Desafíos de La Manada','Participa en votaciones, trivia y actividades de la comunidad.'],
+    contenidos:['Contenido de La Manada','Explora las publicaciones, imágenes y fondos de pantalla reservados para miembros.'],
+    facciones:['Facciones de La Manada','Conoce los emblemas y lo que representa cada facción.']
+  };
+
+  function useManadaLayout(main){
+    if(!main||main.closest('.sdl-manada-frame'))return;
+    const [title,copy]=privatePages[page]||['La Manada',isPrivate
+      ?'Accede a tu credencial, participa en desafíos y explora el contenido exclusivo.'
+      :'Únete al Fan Club oficial de Sangre de Luna y elige tu facción.'];
     const shell=document.createElement('div');
-    shell.className='sdl-archive-frame';
-    shell.innerHTML=`<aside class="sdl-archive-nav">
-      <a class="sdl-archive-brand" href="/"><img src="/api/seo?route=brand-logo" alt="" width="48" height="48"><span>SANGRE DE LUNA<br>WEB 2.0</span></a>
+    shell.className='sdl-manada-frame';
+    shell.style.setProperty('--manada-cover',archive
+      ?"url('/assets/tour-360-salon-trono.webp')"
+      :"url('/assets/tour-patio-manada.webp')");
+    const links=isPrivate&&token()
+      ?[['/la-manada','La Manada'],...Object.entries(privatePages).map(([key,[label]])=>['/la-manada/'+key,label])]
+      :[['/fanclub','La Manada']];
+    shell.innerHTML=`<aside class="sdl-manada-nav">
+      <a class="sdl-manada-brand" href="/"><img src="/api/seo?route=brand-logo" alt="" width="48" height="48"><span>SANGRE DE LUNA</span></a>
       <nav aria-label="Navegación de La Manada">
-        <a href="/#/inicio">Inicio</a>
-        <a href="/la-manada">La Manada</a>
-        <a href="/la-manada/contenidos" aria-current="page">Contenido de la Manada</a>
-        <a href="/la-manada/credencial">Mi credencial</a>
-        <a href="/la-manada/desafios">Desafíos</a>
-        <a href="/la-manada/facciones">Facciones</a>
+        <a href="/">Inicio</a>
+        ${links.map(([href,label])=>`<a href="${href}"${(href===path||(!isPrivate&&href==='/fanclub')||(path==='/la-manada.html'&&href==='/la-manada'))?' aria-current="page"':''}>${label}</a>`).join('')}
       </nav></aside>
-      <div class="sdl-archive-stage"><div class="sdl-archive-head">
-        <span class="ey">LA MANADA · ARCHIVO EXCLUSIVO</span>
-        <h1 id="sdlArchiveTitle">Contenido de la Manada</h1>
-        <p>${token()?'Explora las publicaciones, imágenes y fondos de pantalla reservados para miembros.':'Inicia sesión para abrir las publicaciones, imágenes y fondos de pantalla del Fan Club.'}</p>
+      <div class="sdl-manada-stage"><div class="sdl-manada-head">
+        <span class="ey">${isPrivate&&token()?'FAN CLUB · ZONA DE MIEMBROS':'FAN CLUB OFICIAL'}</span>
+        <h1 id="sdlManadaTitle">${title}</h1>
+        <p>${archive&&!token()?'Inicia sesión para abrir las publicaciones, imágenes y fondos de pantalla del Fan Club.':copy}</p>
       </div></div>`;
-    main.setAttribute('aria-labelledby','sdlArchiveTitle');
+    main.setAttribute('aria-labelledby','sdlManadaTitle');
     main.before(shell);
-    shell.querySelector('.sdl-archive-stage').appendChild(main);
-    document.title='Contenido de la Manada | Sangre de Luna';
+    shell.querySelector('.sdl-manada-stage').appendChild(main);
+
+    if(!isPrivate||!token()){
+      const toolbar=main.querySelector('.manada-hero .toolbar');
+      if(toolbar)shell.querySelector('.sdl-manada-head').appendChild(toolbar);
+      document.body.classList.remove('locked');
+      document.getElementById('portal')?.classList.add('out','hidden');
+    }
   }
 
   function archiveGuest(){
@@ -162,6 +184,6 @@
     bindAccess();
   }
 
-  function boot(){if(archive){useArchiveLayout(document.getElementById('fanMain'));if(!token()){archiveGuest();return}privateArea();document.title='Contenido de la Manada | Sangre de Luna';return}if(isPrivate){privateArea();return}accessPage();bindAccess();const main=document.getElementById('fanMain');if(main)new MutationObserver(accessPage).observe(main,{childList:true,subtree:false});if(params.get('acceso')==='miembro'||params.has('sesion')||['#fanMemberCard','#fanJoinCard'].includes(location.hash)){setTimeout(()=>{revealAccess();if(location.hash==='#fanJoinCard')document.getElementById('fanJoinCard')?.scrollIntoView({block:'start'})},120)}}
+  function boot(){if(!publicChallenges)useManadaLayout(document.getElementById('fanMain'));if(archive){if(!token()){archiveGuest();return}privateArea();document.title='Contenido de la Manada | Sangre de Luna';return}if(isPrivate){privateArea();return}accessPage();bindAccess();const main=document.getElementById('fanMain');if(main)new MutationObserver(accessPage).observe(main,{childList:true,subtree:false});if(params.get('acceso')==='miembro'||params.has('sesion')||['#fanMemberCard','#fanJoinCard'].includes(location.hash)){setTimeout(()=>{revealAccess();if(location.hash==='#fanJoinCard')document.getElementById('fanJoinCard')?.scrollIntoView({block:'start'})},120)}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
