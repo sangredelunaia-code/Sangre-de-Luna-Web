@@ -5,10 +5,11 @@
   const requested=path.startsWith('/la-manada/')?path.split('/')[2]:'';
   const valid=new Set(['','credencial','desafios','contenidos','facciones']);
   const page=valid.has(requested)?requested:'';const publicChallenges=path==='/desafios';
+  const archive=isPrivate&&page==='contenidos';
   const params=new URLSearchParams(location.search);
   const token=()=>sessionStorage.getItem('sdl_fanclub_token')||'';
-  const goManada=()=>location.assign(publicChallenges?'/la-manada/desafios':'/la-manada');
-  const goAccess=(reason='')=>location.replace('/fanclub'+(reason?`?${reason}`:''));
+  const goManada=()=>location.assign(archive?'/la-manada/contenidos':publicChallenges?'/la-manada/desafios':'/la-manada');
+  const goAccess=(reason='')=>location.replace((archive?'/la-manada/contenidos':'/fanclub')+(reason?`?${reason}`:''));
 
   document.documentElement.classList.add(isPrivate?'sdl-manada-private':'sdl-fanclub-access');
   if(isPrivate)document.documentElement.dataset.manadaPage=page||'portal';
@@ -32,6 +33,36 @@
   html.sdl-manada-private[data-manada-page="contenidos"] .fan-content{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
   html.sdl-manada-private[data-manada-page="contenidos"] .fan-content:hover{transform:translateY(-3px);border-color:#5f9bc3;box-shadow:0 16px 38px rgba(0,0,0,.24)}
   @media(max-width:760px){.sdl-manada-cards{grid-template-columns:1fr}.sdl-manada-card{min-height:285px}.sdl-private-credential{padding:36px 0}html.sdl-manada-private[data-manada-page="contenidos"] #zona{padding-top:20px!important}html.sdl-manada-private[data-manada-page="contenidos"] #zona .head{margin-bottom:14px!important}html.sdl-manada-private[data-manada-page="contenidos"] #zona .head h2{font-size:clamp(2rem,9vw,2.8rem)}}@media(max-width:440px){.sdl-manada-card{min-height:260px}.sdl-manada-card-body{padding:21px}}
+
+  html.sdl-manada-private[data-manada-page="contenidos"] body {background:#0b0b0c;color:#f5eee3;}
+  html.sdl-manada-private[data-manada-page="contenidos"] :is(header.top,.sdl-common-header,.manada-hero){display:none!important;}
+  html.sdl-manada-private[data-manada-page="contenidos"] body.sdl-archive-guest #zona{display:none!important;}
+  .sdl-archive-frame{--archive-gold:var(--lunar-d3a06a,#d3a06a);--archive-line:rgba(211,160,106,.24);display:grid;grid-template-columns:minmax(185px,208px) minmax(0,1fr);min-height:100vh;background:#0a0a0b;color:#f4ebde;font-family:system-ui,sans-serif;}
+  .sdl-archive-nav{align-self:start;position:sticky;top:0;display:grid;align-content:start;gap:24px;min-height:100vh;padding:25px 16px;border-right:1px solid var(--archive-line);background:#100f11;}
+  .sdl-archive-brand{display:flex;align-items:center;gap:9px;color:#faf3e6;font-size:12px;font-weight:800;letter-spacing:.05em;line-height:1.3;}
+  .sdl-archive-brand img{width:48px;height:48px;object-fit:contain;}
+  .sdl-archive-nav nav{display:grid;gap:5px;}
+  .sdl-archive-nav nav a{display:block;border:1px solid transparent;border-radius:8px;padding:11px 10px;font-size:13px;color:#d8ccbb;text-decoration:none;}
+  .sdl-archive-nav nav a:hover,.sdl-archive-nav nav a[aria-current="page"]{border-color:var(--archive-line);background:#d3a06a14;color:#ffe4bd;}
+  .sdl-archive-stage{min-width:0;}
+  .sdl-archive-head{display:grid;align-content:end;min-height:clamp(265px,38vw,460px);padding:clamp(22px,5vw,82px);border-bottom:1px solid var(--archive-line);background:linear-gradient(90deg,#090809f2 0%,#090809a8 53%,#0908092e 100%),linear-gradient(0deg,#0a0a0b 0%,transparent 65%),url('/assets/tour-360-salon-trono.webp') center 48%/cover;}
+  .sdl-archive-head .ey{color:var(--archive-gold);font-size:11px;letter-spacing:.19em;font-weight:800;}
+  .sdl-archive-head h1{font:750 clamp(2.2rem,6vw,5.1rem)/.98 system-ui,sans-serif;letter-spacing:-.055em;margin:12px 0 14px;max-width:12ch;color:#fff4df;}
+  .sdl-archive-head p{font-size:clamp(.95rem,1.45vw,1.15rem);line-height:1.55;max-width:57ch;margin:0;color:#ded1bf;}
+  .sdl-archive-frame #fanMain{width:100%;min-width:0;margin:0;}
+  .sdl-archive-frame #fanMain :is(#acceso,#zona){background:#0a0a0b;border:0;}
+  .sdl-archive-frame #fanMain :is(#acceso,#zona)>.w{max-width:1360px;margin:0 auto;padding-inline:clamp(18px,4.5vw,72px);}
+  .sdl-archive-frame #zona .head h2{color:#f4ebde;}
+  .sdl-archive-frame :is(.fan-card,.fan-content,.fan-content-filter input,.fan-content-filter select){border-color:var(--archive-line)!important;background:#151318!important;color:#f4ebde;}
+  .sdl-archive-frame :is(a,button,input,select):focus-visible{outline:2px solid #f3cf95;outline-offset:3px;}
+  @media(max-width:720px){
+    .sdl-archive-frame{display:block;}
+    .sdl-archive-nav{position:relative;min-height:auto;gap:9px;border-right:0;border-bottom:1px solid var(--archive-line);padding:10px 15px;}
+    .sdl-archive-brand img{width:36px;height:36px;}
+    .sdl-archive-nav nav{display:flex;flex-wrap:wrap;gap:5px;}
+    .sdl-archive-nav nav a{padding:8px 9px;}
+    .sdl-archive-head{min-height:250px;background-position:center;}
+  }
   `;
   document.head.appendChild(css);
 
@@ -97,6 +128,40 @@
     document.addEventListener('click',e=>{if(e.target?.id==='fanLogout')setTimeout(()=>goAccess('sesion=cerrada'),120)},true);setInterval(()=>{if(!token())goAccess('sesion=expirada')},1200);
   }
 
-  function boot(){if(isPrivate){privateArea();return}accessPage();bindAccess();const main=document.getElementById('fanMain');if(main)new MutationObserver(accessPage).observe(main,{childList:true,subtree:false});if(params.get('acceso')==='miembro'||params.has('sesion')||['#fanMemberCard','#fanJoinCard'].includes(location.hash)){setTimeout(()=>{revealAccess();if(location.hash==='#fanJoinCard')document.getElementById('fanJoinCard')?.scrollIntoView({block:'start'})},120)}}
+
+  function useArchiveLayout(main){
+    if(!main||document.querySelector('.sdl-archive-frame'))return;
+    const shell=document.createElement('div');
+    shell.className='sdl-archive-frame';
+    shell.innerHTML=`<aside class="sdl-archive-nav">
+      <a class="sdl-archive-brand" href="/"><img src="/api/seo?route=brand-logo" alt="" width="48" height="48"><span>SANGRE DE LUNA<br>WEB 2.0</span></a>
+      <nav aria-label="Navegación de La Manada">
+        <a href="/#/inicio">Inicio</a>
+        <a href="/la-manada">La Manada</a>
+        <a href="/la-manada/contenidos" aria-current="page">Contenido de la Manada</a>
+        <a href="/la-manada/credencial">Mi credencial</a>
+        <a href="/la-manada/desafios">Desafíos</a>
+        <a href="/la-manada/facciones">Facciones</a>
+      </nav></aside>
+      <div class="sdl-archive-stage"><div class="sdl-archive-head">
+        <span class="ey">LA MANADA · ARCHIVO EXCLUSIVO</span>
+        <h1 id="sdlArchiveTitle">Contenido de la Manada</h1>
+        <p>${token()?'Explora las publicaciones, imágenes y fondos de pantalla reservados para miembros.':'Inicia sesión para abrir las publicaciones, imágenes y fondos de pantalla del Fan Club.'}</p>
+      </div></div>`;
+    main.setAttribute('aria-labelledby','sdlArchiveTitle');
+    main.before(shell);
+    shell.querySelector('.sdl-archive-stage').appendChild(main);
+    document.title='Contenido de la Manada | Sangre de Luna';
+  }
+
+  function archiveGuest(){
+    document.body.classList.add('sdl-archive-guest');
+    document.body.classList.remove('locked');
+    document.getElementById('portal')?.classList.add('out','hidden');
+    accessPage();
+    bindAccess();
+  }
+
+  function boot(){if(archive){useArchiveLayout(document.getElementById('fanMain'));if(!token()){archiveGuest();return}privateArea();document.title='Contenido de la Manada | Sangre de Luna';return}if(isPrivate){privateArea();return}accessPage();bindAccess();const main=document.getElementById('fanMain');if(main)new MutationObserver(accessPage).observe(main,{childList:true,subtree:false});if(params.get('acceso')==='miembro'||params.has('sesion')||['#fanMemberCard','#fanJoinCard'].includes(location.hash)){setTimeout(()=>{revealAccess();if(location.hash==='#fanJoinCard')document.getElementById('fanJoinCard')?.scrollIntoView({block:'start'})},120)}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
