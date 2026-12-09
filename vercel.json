@@ -610,6 +610,14 @@
       "destination": "/api/seo?route=personajes"
     },
     {
+      "source": "/libro",
+      "destination": "/api/seo?route=libro"
+    },
+    {
+      "source": "/libro.html",
+      "destination": "/api/seo?route=libro"
+    },
+    {
       "source": "/historias",
       "destination": "/api/seo?route=historias"
     },
