@@ -325,7 +325,46 @@ function tourView(content){
  function group(t){tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.domain===String(t.id))));rail.replaceChildren();const ready=t.status==='available'&&t.scenes.length;note.textContent=ready?'Selecciona una vista para entrar directamente en su panorama 360°; puedes avanzar entre las escenas del territorio.':'PRÓXIMAMENTE · Este territorio todavía no está disponible para explorar.';if(!ready){show(t,null);return}for(const s of t.scenes){const link=el('a'),im=el('img');link.href=sceneUrl(t,s);link.dataset.scene=String(s.id);link.style.cssText='display:block;flex:0 0 128px;min-width:0;padding:0;overflow:hidden;border:1px solid var(--gold,#cfb383);border-radius:5px;background:#14100d;color:inherit;text-decoration:none';im.src=s.panorama||t.cover||assets+'hero.webp';im.alt='';im.loading='lazy';im.style.cssText='width:100%;height:68px;object-fit:cover;display:block';const caption=el('span','',s.title);caption.style.cssText='display:block;padding:6px;font-size:11px;line-height:1.3';link.append(im,caption);link.addEventListener('focus',()=>show(t,s));link.addEventListener('mouseenter',()=>show(t,s));rail.append(link)}show(t,t.scenes[0])}
  catalog().then(api=>api.load()).then(rows=>{if(!note.isConnected)return;if(!rows.length){note.textContent='No hay territorios publicados.';return}for(const t of rows){const b=el('button','',t.name);b.type='button';b.dataset.domain=String(t.id);b.addEventListener('click',()=>group(t));tabs.append(b)}group(rows.find(t=>t.status==='available'&&t.scenes.length)||rows[0])}).catch(()=>{if(!note.isConnected)return;note.textContent='No se pudo cargar el catálogo de recorridos. ';const retry=el('button','gold-btn','Reintentar');retry.type='button';retry.onclick=()=>tourView(content);note.append(retry)});
 }
-const priorExperienceOpen=openPage;openPage=function(k){priorExperienceOpen(k);const c=interior.querySelector('.inside-content');if(!c||!pageData[k])return;if(k==='tour'){tourView(c)}else if(k==='mapa'){const im=el('img','map-preview');im.src=assets+'mapa-tierras-sangre-de-luna.webp';im.alt='Mapa oficial de las tierras de Sangre de Luna';c.replaceChildren(im,experienceStrip([['◈','Explorar mapa','Mapa interactivo y sus territorios','/mapa'],['◉','Recorrer dominios','Recorrido 360° interactivo','/tour'],['✧','Universo','Volver al universo','#/universo']]),el('p','experience-note','Abre el mapa completo para explorar los territorios en su interfaz renovada.'))}else if(k==='viaje'){const p=el('progress');p.max=places.length;p.value=visited.size;p.setAttribute('aria-label','Exploración local');const m=el('div','journey-meter');m.append(el('h2','portal-title','Tu exploración del universo'),el('p','experience-note',visited.size+' de '+places.length+' lugares visualizados en este navegador.'),p);c.replaceChildren(m,experienceStrip([['◉','Explorar los dominios','Recorrido visual','#/tour'],['☆','Misiones e insignias','Exploración e insignias locales','/viaje'],['✧','Mi biblioteca','Consulta tus favoritos','#/favoritos']]),el('p','experience-note','Las panorámicas de esta sección son un registro independiente. Abre Mi Viaje para consultar tus misiones de exploración en este navegador.'))}else if(k==='desafios'){c.replaceChildren(experienceStrip([['✧','Desafíos oficiales','Retos, puntos e insignias de La Manada','/desafios'],['◈','Crónicas de la Ciudadela','Juego original y sus modos','/jugar'],['◈','Conocer a los personajes','Prepárate con el archivo oficial','#/personajes'],['▤','Leer las historias','Explora las crónicas','#/historias']]),el('p','experience-note','Los desafíos califican tus respuestas mediante el servicio oficial de La Manada. El juego mantiene su propio progreso.'))}else if(k==='manada'){c.prepend(experienceStrip([['✧','Únete a La Manada','Registro oficial','/fanclub#fanJoinCard'],['◈','Ya soy miembro','Acceso oficial a tu cuenta','/la-manada'],['☆','Mi biblioteca','Favoritos en este navegador','#/favoritos']]));const note=c.querySelector('.inside-note');if(note)note.textContent='Las cuentas, credenciales, votaciones, mensajes y roles siguen siendo gestionados exclusivamente por los servicios oficiales. El registro y el inicio de sesión se realizan únicamente en el acceso oficial del Fan Club.'}};
+function mountManada(content){
+ const hero=interior.querySelector('.inside-copy');
+ const route=location.pathname.replace(/\/$/,'');
+ const privateRoute=route==='/la-manada'||route==='/la-manada.html'||route.startsWith('/la-manada/');
+ const url=new URL(privateRoute?location.pathname:'/fanclub',location.origin);
+ if(document.documentElement.dataset.sdlManadaEntry)url.search=location.search;
+ url.searchParams.set('contenido','1');
+ url.hash=window.SDLManadaAnchor||'';
+ const titles={credencial:'Mi credencial',desafios:'Desafíos de La Manada',contenidos:'Contenido de La Manada',facciones:'Facciones de La Manada'};
+ const title=privateRoute?(titles[route.split('/')[2]]||'La Manada'):'La Manada';
+ hero.querySelector('h1').textContent=title;
+ document.title=title+' · Sangre de Luna';
+ const frame=el('iframe');
+ frame.title=privateRoute?'Área de miembros de La Manada':'Registro y acceso a La Manada';
+ frame.style.cssText='display:block;width:100%;height:560px;border:0';
+ frame.referrerPolicy='no-referrer';
+ const jump=(id)=>{const target=frame.contentDocument?.getElementById(id);if(target){const top=frame.getBoundingClientRect().top+window.scrollY+target.getBoundingClientRect().top-24;window.scrollTo({top,behavior:'smooth'});target.querySelector('input')?.focus({preventScroll:true});}else content.scrollIntoView({block:'start'});};
+ let observer;
+ frame.addEventListener('load',()=>{
+   observer?.disconnect();
+   const body=frame.contentDocument?.body;
+   if(!body)return;
+   const fit=()=>{if(!frame.isConnected){observer?.disconnect();return}const height=Math.max(320,body.offsetHeight);if(frame.style.height!==height+'px')frame.style.height=height+'px'};
+   observer=new ResizeObserver(fit);
+   observer.observe(body);
+   fit();
+   if(url.hash==='#fanJoinCard'||url.hash==='#fanMemberCard')jump(url.hash.slice(1));
+ });
+ frame.src=url;
+ content.replaceChildren(frame);
+ const actions=hero.querySelector('.actions');
+ actions.replaceChildren();
+ if(!privateRoute)for(const [label,id] of [['Unirme a La Manada','fanJoinCard'],['Ya soy miembro','fanMemberCard']]){
+   const button=el('button','gold-btn'+(id==='fanJoinCard'?' main-btn':''),label);
+   button.type='button';
+   button.onclick=()=>jump(id);
+   actions.append(button);
+ }
+}
+const priorExperienceOpen=openPage;openPage=function(k){priorExperienceOpen(k);const c=interior.querySelector('.inside-content');if(!c||!pageData[k])return;if(k==='tour'){tourView(c)}else if(k==='mapa'){const im=el('img','map-preview');im.src=assets+'mapa-tierras-sangre-de-luna.webp';im.alt='Mapa oficial de las tierras de Sangre de Luna';c.replaceChildren(im,experienceStrip([['◈','Explorar mapa','Mapa interactivo y sus territorios','/mapa'],['◉','Recorrer dominios','Recorrido 360° interactivo','/tour'],['✧','Universo','Volver al universo','#/universo']]),el('p','experience-note','Abre el mapa completo para explorar los territorios en su interfaz renovada.'))}else if(k==='viaje'){const p=el('progress');p.max=places.length;p.value=visited.size;p.setAttribute('aria-label','Exploración local');const m=el('div','journey-meter');m.append(el('h2','portal-title','Tu exploración del universo'),el('p','experience-note',visited.size+' de '+places.length+' lugares visualizados en este navegador.'),p);c.replaceChildren(m,experienceStrip([['◉','Explorar los dominios','Recorrido visual','#/tour'],['☆','Misiones e insignias','Exploración e insignias locales','/viaje'],['✧','Mi biblioteca','Consulta tus favoritos','#/favoritos']]),el('p','experience-note','Las panorámicas de esta sección son un registro independiente. Abre Mi Viaje para consultar tus misiones de exploración en este navegador.'))}else if(k==='desafios'){c.replaceChildren(experienceStrip([['✧','Desafíos oficiales','Retos, puntos e insignias de La Manada','/desafios'],['◈','Crónicas de la Ciudadela','Juego original y sus modos','/jugar'],['◈','Conocer a los personajes','Prepárate con el archivo oficial','#/personajes'],['▤','Leer las historias','Explora las crónicas','#/historias']]),el('p','experience-note','Los desafíos califican tus respuestas mediante el servicio oficial de La Manada. El juego mantiene su propio progreso.'))}else if(k==='manada'){mountManada(c)}};
 refreshSearch();
 
 

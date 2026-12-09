@@ -7,9 +7,11 @@
   const page=valid.has(requested)?requested:'';const publicChallenges=path==='/desafios';
   const archive=isPrivate&&page==='contenidos';
   const params=new URLSearchParams(location.search);
+  const embedded=params.get('contenido')==='1'&&window.parent!==window;
+  const navigation=embedded?window.parent.location:location;
   const token=()=>sessionStorage.getItem('sdl_fanclub_token')||'';
-  const goManada=()=>location.assign(archive?'/la-manada/contenidos':publicChallenges?'/la-manada/desafios':'/la-manada');
-  const goAccess=(reason='')=>location.replace((archive?'/la-manada/contenidos':'/fanclub')+(reason?`?${reason}`:''));
+  const goManada=()=>navigation.assign(archive?'/la-manada/contenidos':publicChallenges?'/la-manada/desafios':'/la-manada');
+  const goAccess=(reason='')=>navigation.replace(((archive&&!embedded)?'/la-manada/contenidos':'/fanclub')+(reason?`?${reason}`:''));
 
   document.documentElement.classList.add(isPrivate?'sdl-manada-private':'sdl-fanclub-access');
   if(isPrivate)document.documentElement.dataset.manadaPage=page||'portal';
@@ -68,6 +70,27 @@
     .sdl-manada-head{min-height:250px;background-position:center;}
   }
   `;
+  if(embedded){
+    document.documentElement.classList.add('sdl-manada-embedded');
+    css.textContent+=`
+      html.sdl-manada-embedded,html.sdl-manada-embedded body{min-height:0;height:auto;overflow:hidden!important;background:transparent!important}
+      html.sdl-manada-embedded body :is(header,.sdl-common-header,#portal,footer,.sdl-manada-head,.sdl-manada-brand){display:none!important}
+      html.sdl-manada-embedded .sdl-manada-frame{display:block;min-height:0;background:transparent}
+      html.sdl-manada-embedded .sdl-manada-nav{position:static;min-height:0;padding:0;border:0;background:transparent}
+      html.sdl-manada-embedded .sdl-manada-nav nav{display:flex;flex-wrap:wrap;padding:6px 0}
+      html.sdl-manada-embedded:not(.sdl-manada-private) .sdl-manada-nav,
+      html.sdl-manada-embedded .sdl-archive-guest .sdl-manada-nav{display:none}
+      html.sdl-manada-embedded .sdl-manada-frame #fanMain :is(#acceso,#zona)>.w{width:100%;padding-inline:0}
+    `;
+    document.addEventListener('click',event=>{
+      const link=event.target.closest?.('a[href]');
+      if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;
+      const url=new URL(link.href,location.href);
+      if(url.origin!==location.origin||!link.getAttribute('href').startsWith('/'))return;
+      event.preventDefault();
+      navigation.assign(url.href);
+    });
+  }
   document.head.appendChild(css);
 
   const revealAccess=()=>{document.getElementById('portal')?.classList.add('out','hidden');document.body.classList.remove('locked');requestAnimationFrame(()=>document.getElementById('fanMemberCard')?.scrollIntoView({behavior:'smooth',block:'center'}))};

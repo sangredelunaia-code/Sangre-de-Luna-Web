@@ -132,11 +132,12 @@ function inject(html,p){
   return html.replace(/<\/head>/i,`${meta}${structured}${focus}</head>`);
 }
 
-const web2Sections=Object.freeze({home:'inicio',personajes:'personajes',historias:'historias',episodios:'episodios',musica:'musica',galeria:'galeria',libro:'libro'});
+const web2Sections=Object.freeze({home:'inicio',personajes:'personajes',historias:'historias',episodios:'episodios',musica:'musica',galeria:'galeria',libro:'libro',fanclub:'manada'});
 function web2Entry(html,key){
   if(!Object.hasOwn(web2Sections,key))throw new Error('Invalid WEB2 route');
   if(!html.includes('data-edition="silver"')||!html.includes('id="search-results"'))throw new Error('Missing approved WEB2 shell');
   const section=web2Sections[key];
+  const manadaBootstrap=key==='fanclub'?'<script>window.SDLManadaAnchor=location.hash.startsWith("#/")?"":location.hash;document.documentElement.dataset.sdlManadaEntry="true";</script>':'';
   const bootstrap='<script>if(!location.hash.startsWith("#/"))history.replaceState(null,"",location.pathname+location.search+"#/'+section+'");</script>';
   const p=pages[key],canonical=SITE+(p.path==='/'?'':p.path),robots=PRIVATE_PREVIEW?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
   html=html.replace(/<meta\s+name=["'](?:description|robots|twitter:[^"']+)["'][^>]*>/gi,'').replace(/<meta\s+property=["']og:[^"']+["'][^>]*>/gi,'').replace(/<link\s+rel=["']canonical["'][^>]*>/gi,'').replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(p.title)+'</title>');
@@ -145,7 +146,7 @@ function web2Entry(html,key){
     const firstPaintGate="<style>html.sdl-welcome-pending{background:#080706!important;overflow:hidden}html.sdl-welcome-pending::before{content:\"\";position:fixed;inset:0;z-index:2147483647;background:#080706}html.sdl-welcome-pending body{visibility:hidden}html.sdl-welcome-pending .sdl-welcome{visibility:visible}</style><script>(()=>{const q=new URLSearchParams(location.search);if(q.has(\"admin\")||![\"/\",\"/index.html\",\"/web2-concept.html\",\"/web2-concept\"].includes(location.pathname)||![\"\",\"#/inicio\",\"#inicio\"].includes(location.hash))return;document.documentElement.classList.add(\"sdl-welcome-pending\");setTimeout(()=>{if(!window.SDLWelcomeGateDone){window.SDLWelcomeGateExpired=true;document.documentElement.classList.remove(\"sdl-welcome-pending\")}},6500)})();</script><link rel=\"preload\" as=\"image\" href=\"/brand/web2-city-v1.webp\"><link rel=\"preload\" as=\"image\" href=\"/brand/web2-logo-v1.webp\">";
     html=html.replace(/<meta\s+charset=[^>]*>/i,m=>m+firstPaintGate).replace('src="/cinematic-welcome.js"','src="/cinematic-welcome.js?v=cover-captions-v1"');
   }
-  return html.replace('</head>',meta+bootstrap+'</head>');
+  return html.replace('</head>',meta+manadaBootstrap+bootstrap+'</head>');
 }
 
 function themeChallenges(html){
@@ -161,15 +162,17 @@ async function brandLogo(req,res){
  try{const cfg=await fetch(origin+'/functions/v1/site-config',{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('config');return r.json()});if(new URL(cfg.url).origin!==origin||typeof cfg.key!=='string')throw Error('config');const rows=await fetch(origin+'/rest/v1/site_welcome_config?id=eq.1&select=config',{headers:{apikey:cfg.key,Accept:'application/json'},signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('config');return r.json()});const value=rows?.[0]?.config?.logo;if(typeof value==='string'){const u=new URL(value,SITE);const validRaster=/\.(?:png|jpe?g|webp)$/i.test(u.pathname);if(u.protocol==='https:'&&!u.username&&!u.password&&validRaster&&((u.origin===origin&&u.pathname.startsWith('/storage/v1/object/public/site-media/'))||((u.origin===SITE||u.hostname==='www.sangredeluna.com')&&/^\/(?:assets|brand)\//.test(u.pathname))))target=u.origin===SITE?u.pathname+u.search:u.href}}catch{}finally{clearTimeout(timer)}
  res.setHeader('Cache-Control','no-store, max-age=0');res.setHeader('Location',target);res.setHeader('X-Content-Type-Options','nosniff');res.statusCode=302;return res.end();
 }
-module.exports=async(req,res)=>{
+module.exports=async(req,res,privateManada=false)=>{
   if(!['GET','HEAD'].includes(req.method||'GET')){res.setHeader('Allow','GET, HEAD');res.setHeader('Cache-Control','no-store');res.statusCode=405;return res.end('Method not allowed')}
   if(req.query?.route==='brand-logo')return brandLogo(req,res);
-  const key=resolveKey(req);
+  privateManada=privateManada===true;
+  const key=privateManada?'fanclub':resolveKey(req);
   const p=pages[key];
   if(!p){res.statusCode=404;return res.end('Not found')}
   try{
     const adminRequest=key==='home'&&String(req.query?.admin||'')==='1';
-    const useWeb2=WEB2_ACTIVE&&Object.hasOwn(web2Sections,key)&&!adminRequest;
+    const manadaContent=key==='fanclub'&&req.query?.contenido==='1';
+    const useWeb2=WEB2_ACTIVE&&Object.hasOwn(web2Sections,key)&&!adminRequest&&!manadaContent;
     let html=useWeb2?web2Entry(await source('web2-concept.html'),key):inject(await source(WEB2_ACTIVE&&key==='desafios'?'fanclub.html':WEB2_ACTIVE&&p.file==='index.html'?'legacy-index.html':p.file),p);
     if(WEB2_ACTIVE&&key==='desafios'&&!req.query?.admin)html=themeChallenges(html);
     if(WEB2_ACTIVE&&adminRequest){
@@ -181,7 +184,7 @@ module.exports=async(req,res)=>{
     }
     if(!html.includes('/brand-global.js'))html=injectScript(html,'/brand-global.js?v=1','brand-global.js');
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    const privateResponse=PRIVATE_PREVIEW||adminRequest||!!req.query?.recovery||String(req.query?.['welcome-preview']||'')==='1';
+    const privateResponse=PRIVATE_PREVIEW||privateManada||manadaContent||key==='fanclub'||adminRequest||!!req.query?.recovery||String(req.query?.['welcome-preview']||'')==='1';
     res.setHeader('Cache-Control',privateResponse?'private, no-store, max-age=0':'public, s-maxage=30, stale-while-revalidate=120');
     if(privateResponse)res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Vary','Accept-Encoding');
