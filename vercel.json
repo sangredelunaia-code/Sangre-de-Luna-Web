@@ -15,6 +15,16 @@
   },
   "redirects": [
     {
+      "source": "/libro",
+      "destination": "/#/libro",
+      "permanent": false
+    },
+    {
+      "source": "/libro.html",
+      "destination": "/#/libro",
+      "permanent": false
+    },
+    {
       "source": "/legacy-index.html",
       "destination": "/admin",
       "permanent": false
@@ -608,14 +618,6 @@
     {
       "source": "/personajes",
       "destination": "/api/seo?route=personajes"
-    },
-    {
-      "source": "/libro",
-      "destination": "/api/seo?route=libro"
-    },
-    {
-      "source": "/libro.html",
-      "destination": "/api/seo?route=libro"
     },
     {
       "source": "/historias",
