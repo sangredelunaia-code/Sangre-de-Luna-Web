@@ -8,6 +8,7 @@ function applyPrivatePreviewTheme(html){
  if(!/\bdata-sdl-web2=/.test(html))html=html.replace(/<html\b([^>]*)>/i,'<html$1 data-sdl-web2="fanclub" data-edition="gold">');
  const theme='<script src="/web2-cinematic.js"></script>\n<link rel="stylesheet" href="/web2-cinematic.css">';
  if(!html.includes('href="/web2-cinematic.css"'))html=html.replace(/<\/head>/i,theme+'</head>');
+ if(!html.includes('/cinematic-welcome.js'))html=html.replace(/<\/head>/i,'<script src="/cinematic-welcome.js" defer></script></head>');
  return html;
 }
 const PREVIEW_REF=process.env.VERCEL_GIT_COMMIT_SHA||'';

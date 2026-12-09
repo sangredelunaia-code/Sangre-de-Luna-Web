@@ -133,11 +133,24 @@
   }
 
   const cards=()=>`<section class="sdl-manada-portal" id="sdlManadaPortal"><div class="w"><div class="sdl-manada-portal-head"><span class="ey">TU TERRITORIO PRIVADO</span><h2>Elige tu camino dentro de La Manada</h2><p>Cada espacio tiene su propia página. Accede a tu credencial, acepta desafíos, descubre contenido exclusivo o explora las facciones.</p></div><div class="sdl-manada-cards">
-  <a class="sdl-manada-card" href="/la-manada/credencial" style="--img:url('/assets/credencial-diseno-oficial.webp')"><div class="sdl-manada-card-body"><span class="ey">IDENTIDAD DE MIEMBRO</span><h3>Credencial</h3><p>Consulta tu credencial digital oficial, código QR y datos de miembro.</p><span class="sdl-card-go">ABRIR CREDENCIAL</span></div></a>
-  <a class="sdl-manada-card" href="/la-manada/desafios" style="--img:url('/assets/city-front.webp')"><div class="sdl-manada-card-body"><span class="ey">PONTE A PRUEBA</span><h3>Desafíos</h3><p>Participa en votaciones y trivia y demuestra cuánto conoces Sangre de Luna.</p><span class="sdl-card-go">ENTRAR A DESAFÍOS</span></div></a>
-  <a class="sdl-manada-card" href="/la-manada/contenidos" style="--img:url('/assets/hero.webp')"><div class="sdl-manada-card-body"><span class="ey">ARCHIVO EXCLUSIVO</span><h3>Wallpapers y contenidos</h3><p>Desbloquea imágenes, wallpapers, archivos y piezas especiales para miembros.</p><span class="sdl-card-go">EXPLORAR CONTENIDOS</span></div></a>
-  <a class="sdl-manada-card" href="/la-manada/facciones" style="--img:url('/assets/crest.webp')"><div class="sdl-manada-card-body"><span class="ey">ELIGE TU BANDERA</span><h3>Facciones</h3><p>Conoce las facciones de La Manada, sus emblemas y lo que representa cada una.</p><span class="sdl-card-go">VER FACCIONES</span></div></a>
+  <a class="sdl-manada-card" href="/la-manada/credencial" data-manada-cover="manada-credencial" style="--img:url('/assets/credencial-diseno-oficial.webp')"><div class="sdl-manada-card-body"><span class="ey">IDENTIDAD DE MIEMBRO</span><h3>Credencial</h3><p>Consulta tu credencial digital oficial, código QR y datos de miembro.</p><span class="sdl-card-go">ABRIR CREDENCIAL</span></div></a>
+  <a class="sdl-manada-card" href="/la-manada/desafios" data-manada-cover="manada-desafios" style="--img:url('/assets/city-front.webp')"><div class="sdl-manada-card-body"><span class="ey">PONTE A PRUEBA</span><h3>Desafíos</h3><p>Participa en votaciones y trivia y demuestra cuánto conoces Sangre de Luna.</p><span class="sdl-card-go">ENTRAR A DESAFÍOS</span></div></a>
+  <a class="sdl-manada-card" href="/la-manada/contenidos" data-manada-cover="manada-contenidos" style="--img:url('/assets/hero.webp')"><div class="sdl-manada-card-body"><span class="ey">ARCHIVO EXCLUSIVO</span><h3>Wallpapers y contenidos</h3><p>Desbloquea imágenes, wallpapers, archivos y piezas especiales para miembros.</p><span class="sdl-card-go">EXPLORAR CONTENIDOS</span></div></a>
+  <a class="sdl-manada-card" href="/la-manada/facciones" data-manada-cover="manada-facciones" style="--img:url('/assets/crest.webp')"><div class="sdl-manada-card-body"><span class="ey">ELIGE TU BANDERA</span><h3>Facciones</h3><p>Conoce las facciones de La Manada, sus emblemas y lo que representa cada una.</p><span class="sdl-card-go">VER FACCIONES</span></div></a>
   </div></div></section>`;
+
+  async function applyManadaCovers(portal){
+    const welcome=window.SDLWelcome;
+    if(!portal||!welcome)return;
+    const config=await welcome.readConfig();
+    for(const card of portal.querySelectorAll('[data-manada-cover]')){
+      const cover=welcome.coverImage(config?.homeCardCovers?.[card.dataset.manadaCover]);
+      if(!cover)continue;
+      const image=new Image();
+      image.addEventListener('load',()=>card.style.setProperty('--img','url('+JSON.stringify(cover)+')'),{once:true});
+      image.src=cover;
+    }
+  }
 
   function pageHead(title,copy){const e=document.createElement('div');e.className='sdl-private-page-head';e.innerHTML=`<div class="w"><a class="back" href="/la-manada">← VOLVER A LA MANADA</a><h2>${title}</h2><p>${copy}</p></div>`;return e}
 
@@ -160,7 +173,7 @@
     const top=document.getElementById('topMember');if(top){top.textContent='🐺 LA MANADA';top.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();goManada()},true)}
     const heroTitle=document.querySelector('.manada-hero h2'),heroText=document.querySelector('.manada-hero .hero-copy p'),toolbar=document.querySelector('.manada-hero .toolbar');if(toolbar)toolbar.innerHTML='<a class="btn pri" href="/la-manada">CENTRO DE LA MANADA</a><a class="btn ghost" href="/">SITIO PRINCIPAL</a>';
     const info={credencial:['MI CREDENCIAL','Tu identidad oficial dentro de La Manada. Consulta tus datos, código QR y opciones de impresión.'],desafios:['DESAFÍOS DE LA MANADA','Pon a prueba tus conocimientos, participa en las decisiones de la comunidad y demuestra tu conexión con Sangre de Luna.'],contenidos:['ARCHIVO DE LA MANADA','Wallpapers, imágenes y contenidos especiales reservados para miembros del Fan Club.'],facciones:['FACCIONES DE LA MANADA','Conoce las banderas, emblemas e identidades que forman la comunidad de Sangre de Luna.']};
-    if(!page){if(heroTitle)heroTitle.innerHTML='CENTRO DE <span>LA MANADA</span>';if(heroText)heroText.textContent='Tu territorio privado dentro de Sangre de Luna. Elige una de las áreas de La Manada y entra a un espacio dedicado para cada experiencia.';hero?.insertAdjacentHTML('afterend',cards());document.title='La Manada | Sangre de Luna'}
+    if(!page){if(heroTitle)heroTitle.innerHTML='CENTRO DE <span>LA MANADA</span>';if(heroText)heroText.textContent='Tu territorio privado dentro de Sangre de Luna. Elige una de las áreas de La Manada y entra a un espacio dedicado para cada experiencia.';hero?.insertAdjacentHTML('afterend',cards());applyManadaCovers(document.getElementById('sdlManadaPortal'));document.title='La Manada | Sangre de Luna'}
     else{const [title,copy]=info[page],target={credencial:cred,desafios:challenges,contenidos:content,facciones:factions}[page];if(heroTitle)heroTitle.innerHTML=title.replace('LA MANADA','<span>LA MANADA</span>');if(heroText)heroText.textContent=copy;if(target){target.classList.remove('sdl-route-hidden');if(page==='contenidos')contentFirst(main,target);else target.parentNode?.insertBefore(pageHead(title,copy),target)}document.title=`${title} | La Manada`}
     const desc=document.querySelector('meta[name="description"]');if(desc)desc.content=page?`${info[page][0]}. Zona privada del Fan Club de Sangre de Luna.`:'Centro privado de La Manada: credencial, desafíos, facciones y contenido exclusivo.';
     document.addEventListener('click',e=>{if(e.target?.id==='fanLogout')setTimeout(()=>goAccess('sesion=cerrada'),120)},true);setInterval(()=>{if(!token())goAccess('sesion=expirada')},1200);

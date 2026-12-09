@@ -11,6 +11,12 @@
       ['challenges', 'Desafíos', 'lykos-guardian-approved.webp'],
       ['journey', 'Mi viaje', 'credencial-lobo-luna.webp']
     ],
+    'Tarjetas de la zona privada de La Manada': [
+      ['manada-credencial', 'Credencial', 'credencial-diseno-oficial.webp'],
+      ['manada-desafios', 'Desafíos', 'city-front.webp'],
+      ['manada-contenidos', 'Wallpapers y contenidos', 'hero.webp'],
+      ['manada-facciones', 'Facciones', 'crest.webp']
+    ],
     'Encabezados de sección': [
       ['characters-header', 'Personajes · Conoce a los protagonistas', 'chris.webp'],
       ['episodios-header', 'Episodios', 'mesa-mapa-ciudadela.webp'],
