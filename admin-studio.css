@@ -2,6 +2,14 @@
 html[data-sdl-web2="admin"] #adminApp{min-height:100vh;background:radial-gradient(ellipse at 22% 0,var(--sdl-halo),transparent 45%),linear-gradient(180deg,var(--sdl-shadow),var(--sdl-bg)),url('/assets/admin-ciudadela-bg.webp') center/cover fixed!important;color:var(--sdl-text)}
 html[data-sdl-web2="admin"] #adminApp .loginbox{background:linear-gradient(150deg,var(--sdl-panel),var(--sdl-deep))!important;border-color:var(--sdl-edge)!important;box-shadow:0 30px 90px #000a,0 0 38px var(--sdl-glow)}
 html[data-sdl-web2="admin"] #adminApp :is(.loginbox h1,.panel>h2,.panel>h3,.sdl-admin-heading strong){color:var(--sdl-bright)!important;font-family:Georgia,serif}
+html[data-sdl-web2="admin"] #adminApp .panel > h3 {
+  font-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+html[data-sdl-web2="admin"] #adminApp .panel[data-page="home-card-covers"] > h3 {
+  margin-block: 1.5rem 0.75rem;
+}
 html[data-sdl-web2="admin"] #adminApp :is(.loginbox p,.panel>.sub,.fld label,.who,.sdl-admin-crumb){color:var(--sdl-muted)!important}
 html[data-sdl-web2="admin"] #adminApp :is(.ey,.sdl-admin-heading span){color:var(--sdl-accent)!important}
 html[data-sdl-web2="admin"] #dashboard .adm-top{background:var(--sdl-shadow)!important;border-color:var(--sdl-edge)!important}
