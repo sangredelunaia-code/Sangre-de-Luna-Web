@@ -56,7 +56,7 @@
       #sdl360App{position:fixed;inset:0;z-index:8000;background:#03060a;color:#f5f1e8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate}#sdl360App *{box-sizing:border-box}#sdl360App button,#sdl360App a{font:inherit;color:inherit}
       .s360-bg,.s360-canvas{position:absolute;inset:0}.s360-bg{z-index:0;background:center/cover no-repeat;filter:brightness(.86);transition:opacity .5s}.s360-canvas{z-index:1;cursor:grab;touch-action:none}.s360-canvas:active{cursor:grabbing}.s360-canvas canvas{width:100%;height:100%;display:block}.s360-veil{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,#02060bb5 0%,transparent 28%,transparent 55%,#02050be8 100%),radial-gradient(circle at 50% 45%,transparent 30%,#02050a70 100%)}
       .s360-top{position:absolute;z-index:9;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) clamp(14px,3vw,46px) 14px;background:linear-gradient(#03070ddd,transparent)}.s360-back,.s360-icon{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #a8d8f342;border-radius:999px;background:#06101acc;color:#e7f4ff;text-decoration:none;cursor:pointer;backdrop-filter:blur(12px)}.s360-back{justify-self:start;padding:0 15px}.s360-brand{justify-self:center;display:flex;gap:10px;align-items:center;text-align:center}.s360-brand img{width:39px;height:39px;object-fit:contain}.s360-brand b{display:block;font:700 .82rem Georgia,serif;letter-spacing:.18em}.s360-brand small{display:block;color:#a6b5c3;font-size:.52rem;letter-spacing:.18em}.s360-controls{justify-self:end;display:flex;gap:7px}.s360-icon{width:42px;padding:0}.s360-icon.on{border-color:#a8defd;background:#113047}.s360-progress{position:absolute;z-index:8;left:clamp(16px,4vw,60px);top:50%;transform:translateY(-50%);display:grid;gap:13px}.s360-progress button{width:11px;height:11px;padding:0;border:1px solid #d1efff99;border-radius:50%;background:#06131d;cursor:pointer}.s360-progress button.on{background:#d8f2ff;box-shadow:0 0 17px #8dd7ff}.s360-hotspots{position:absolute;inset:0;z-index:7;pointer-events:none}.s360-hotspot{position:absolute;width:38px;height:38px;padding:0;transform:translate(-50%,-50%);border:0;background:transparent;pointer-events:auto;cursor:pointer}.s360-hotspot:before{content:'';position:absolute;inset:11px;border-radius:50%;background:#e7f6ff;box-shadow:0 0 10px #fff,0 0 24px #75cfff}.s360-hotspot:after{content:'';position:absolute;inset:1px;border:1px solid #d8f2ff;border-radius:50%;animation:s360pulse 2.2s infinite}.s360-hotspot span{position:absolute;left:50%;top:42px;transform:translateX(-50%);width:max-content;max-width:180px;padding:6px 9px;border:1px solid #b7ddf33d;border-radius:7px;background:#020812e8;color:#eaf7ff;font-size:.62rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:.2s}.s360-hotspot:hover span,.s360-hotspot:focus-visible span{opacity:1}@keyframes s360pulse{0%{transform:scale(.35);opacity:1}75%,100%{transform:scale(1.35);opacity:0}}
-      .s360-card{position:absolute;z-index:8;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:max(26px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,700px) auto;align-items:end;justify-content:space-between;gap:24px;pointer-events:none}.s360-copy,.s360-nav{pointer-events:auto}.s360-ey{display:flex;align-items:center;gap:9px;margin:0 0 8px;color:#a9d9f5;font-size:.65rem;font-weight:900;letter-spacing:.2em}.s360-ey:before{content:'';width:32px;height:1px;background:#a9d9f5}.s360-title{margin:0;font:400 clamp(2.2rem,5.4vw,5.5rem)/.9 Georgia,serif;text-transform:uppercase;text-shadow:0 3px 24px #000}.s360-desc{max-width:640px;margin:14px 0 0;color:#d0d9e2;line-height:1.6}.s360-nav{display:flex;gap:9px;align-items:center}.s360-btn{min-height:48px;padding:0 18px;border:1px solid #b9dff044;border-radius:999px;background:#07111ccd;color:#edf8ff;cursor:pointer;font-size:.69rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.s360-btn.primary{border-color:#d8efff;background:#dff3ff;color:#07101a}.s360-count{min-width:60px;text-align:center;color:#b8c6d2}.s360-count b{color:#fff;font:700 1.25rem Georgia,serif}.s360-loading{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 13px;border:1px solid #a8ddf74f;border-radius:999px;background:#06111ddd;color:#dff4ff;font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.s360-loading[hidden]{display:none}
+      .s360-card{position:absolute;z-index:8;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:max(26px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,700px) auto;align-items:end;justify-content:space-between;gap:24px;pointer-events:none}.s360-copy{pointer-events:none!important;user-select:none}.s360-nav{pointer-events:auto}.s360-ey{display:flex;align-items:center;gap:9px;margin:0 0 8px;color:#a9d9f5;font-size:.65rem;font-weight:900;letter-spacing:.2em}.s360-ey:before{content:'';width:32px;height:1px;background:#a9d9f5}.s360-title{margin:0;font:400 clamp(2.2rem,5.4vw,5.5rem)/.9 Georgia,serif;text-transform:uppercase;text-shadow:0 3px 24px #000}.s360-desc{max-width:640px;margin:14px 0 0;color:#d0d9e2;line-height:1.6}.s360-nav{display:flex;gap:9px;align-items:center}.s360-btn{min-height:48px;padding:0 18px;border:1px solid #b9dff044;border-radius:999px;background:#07111ccd;color:#edf8ff;cursor:pointer;font-size:.69rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.s360-btn.primary{border-color:#d8efff;background:#dff3ff;color:#07101a}.s360-count{min-width:60px;text-align:center;color:#b8c6d2}.s360-count b{color:#fff;font:700 1.25rem Georgia,serif}.s360-loading{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 13px;border:1px solid #a8ddf74f;border-radius:999px;background:#06111ddd;color:#dff4ff;font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.s360-loading[hidden]{display:none}
       .s360-overlay{position:absolute;z-index:20;inset:0;display:grid;place-items:center;padding:22px;background:#02050be5;backdrop-filter:blur(18px)}.s360-overlay[hidden]{display:none}.s360-intro{background:linear-gradient(#02060ba6,#02060bea),var(--s360-cover) center/cover}.s360-panel{width:min(920px,100%);max-height:90svh;overflow:auto;text-align:center}.s360-panel img{width:min(145px,32vw);filter:drop-shadow(0 0 28px #8dcfff45)}.s360-kicker{color:#a9d9f5;font-size:.64rem;font-weight:900;letter-spacing:.25em;text-transform:uppercase}.s360-panel h2{margin:9px 0;font:400 clamp(2.4rem,6vw,5rem)/.92 Georgia,serif;text-transform:uppercase}.s360-panel>p{max-width:670px;margin:13px auto;color:#c3ced8;line-height:1.6}.s360-territories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 17px}.s360-territory{position:relative;min-height:165px;padding:0;overflow:hidden;border:1px solid #b9ddf43d;border-radius:18px;background:#07111c;text-align:left;cursor:pointer;isolation:isolate}.s360-territory:before{content:'';position:absolute;inset:0;z-index:-2;background:var(--img) center/cover;filter:brightness(.7)}.s360-territory:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#02060b22,#02060bed)}.s360-territory.on{border-color:#d9efff;box-shadow:0 0 28px #70cfff25}.s360-territory:disabled{cursor:not-allowed;opacity:.58}.s360-territory div{position:absolute;left:17px;right:17px;bottom:15px}.s360-territory small{display:block;color:#b9dcf0;font-size:.55rem;font-weight:900;letter-spacing:.14em}.s360-territory strong{display:block;margin-top:4px;font:400 1.25rem Georgia,serif;text-transform:uppercase}.s360-territory span{display:block;margin-top:4px;color:#c3ced8;font-size:.7rem}.s360-start{min-width:230px;min-height:54px;border:1px solid #d8efff;border-radius:999px;background:#e4f4ff;color:#07101a;font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}.s360-detail{position:relative;width:min(680px,96vw);padding:30px;border:1px solid #a8d9f23d;border-radius:22px;background:linear-gradient(145deg,#0b1926,#050a12);box-shadow:0 28px 100px #000;text-align:left}.s360-detail h2{margin:8px 0 10px;font:400 2.3rem Georgia,serif}.s360-detail p{color:#bfcbd5;line-height:1.65}.s360-detail-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:22px}.s360-close{position:absolute;right:13px;top:13px;width:38px;height:38px;border:1px solid #45647c;border-radius:50%;background:#07111d;color:#fff;cursor:pointer}
       @media(max-width:820px){.s360-top{grid-template-columns:1fr auto}.s360-back{display:none}.s360-brand{justify-self:start}.s360-controls{grid-column:2;grid-row:1}.s360-card{grid-template-columns:1fr;gap:15px}.s360-nav{justify-content:flex-end}.s360-progress{display:none}.s360-hotspot span{display:none}}
       @media(max-width:560px){.s360-territories{grid-template-columns:1fr}.s360-territory{min-height:110px}.s360-card{left:18px;right:14px;bottom:18px}.s360-title{font-size:clamp(2.05rem,10vw,3.5rem)}.s360-desc{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.s360-btn{min-height:43px;padding:0 13px;font-size:.59rem}.s360-count{min-width:44px}.s360-brand b{font-size:.7rem}}
@@ -96,6 +96,83 @@
       $('#s360Territories').querySelectorAll('[data-territory]').forEach(b=>b.onclick=()=>{const t=territories.find(x=>x.id===b.dataset.territory);if(!t||t.status!=='available'||!t.scenes.length)return;territory=t;$('#s360Territories').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#s360Intro').style.setProperty('--s360-cover',`url('${mediaUrl(t.cover_path)||'/assets/hero.webp'}')`);$('#s360Start').textContent=t.intro_label||`Explorar ${t.name}`});
     }
     function positionHotspots(){if(!THREE||!camera)return;const dir=new THREE.Vector3();camera.getWorldDirection(dir);$('#s360Hotspots').querySelectorAll('[data-hot]').forEach((b,i)=>{const h=scenes[current]?.hotspots[i];if(!h)return;const p=angleVector(Number(h.yaw)||0,Number(h.pitch)||0),visible=p.clone().normalize().dot(dir)>.07,proj=p.clone().project(camera);if(!visible||Math.abs(proj.x)>1.2||Math.abs(proj.y)>1.2){b.style.visibility='hidden';return}b.style.visibility='visible';b.style.left=`${(proj.x*.5+.5)*innerWidth}px`;b.style.top=`${(-proj.y*.5+.5)*innerHeight}px`})}
+    let software=null;
+    function startSoftware(){
+      if(software)return;
+      const host=$('#s360Canvas'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+      host.replaceChildren(canvas);
+      const rad=Math.PI/180,loading=$('#s360Loading');
+      let src,W,H,frame=0,idle=0,fov=72,fast=false;
+      function draw(){
+        frame=0;
+        if(!src)return;
+        lat=Math.max(-89.99,Math.min(89.99,lat));
+        const scale=Math.min(devicePixelRatio||1,Math.sqrt((fast?220000:2073600)/(innerWidth*innerHeight)));
+        const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
+        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+        const out=ctx.createImageData(w,h),dst=out.data,pixels=new Uint32Array(dst.buffer);
+        const tan=Math.tan(fov*rad/2),sn=Math.sin(lat*rad),cs=Math.cos(lat*rad);
+        const yaw=((lon%360)+360)%360/360;
+        for(let j=0,k=0;j<h;j++){
+          const y=(1-(2*j+1)/h)*tan,fy=sn+y*cs,fx=cs-y*sn;
+          for(let i=0;i<w;i++,k+=4){
+            const x=(2*i+1-w)*tan/h;
+            const u=(yaw+Math.atan2(x,fx)/(2*Math.PI)+1)%1*W;
+            const v=Math.min(H-1,Math.max(0,(.5-Math.atan2(fy,Math.sqrt(fx*fx+x*x))/Math.PI)*H));
+            const a=u|0,b=v|0,n=b*W+a;
+            if(fast){pixels[k>>2]=src[n];continue}
+            const right=a===W-1?1-W:1,down=b===H-1?0:W;
+            const A=src[n],B=src[n+right],C=src[n+down],D=src[n+down+right],p=u-a,q=v-b;
+            for(let c=0;c<3;c++){
+              const t=c*8;
+              dst[k+c]=(((A>>>t&255)*(1-p)+(B>>>t&255)*p)*(1-q)+((C>>>t&255)*(1-p)+(D>>>t&255)*p)*q);
+            }
+            dst[k+3]=255;
+          }
+        }
+        ctx.putImageData(out,0,0);
+        $('#s360Hotspots').querySelectorAll('[data-hot]').forEach((el,i)=>{
+          const spot=scenes[current].hotspots[i],a=(Number(spot.yaw||0)-lon)*rad,b=Number(spot.pitch||0)*rad;
+          const z=Math.cos(b)*Math.cos(a),depth=cs*z+sn*Math.sin(b);
+          const x=innerWidth/2+innerHeight*Math.cos(b)*Math.sin(a)/(2*tan*depth);
+          const y=innerHeight/2-innerHeight*(cs*Math.sin(b)-sn*z)/(2*tan*depth);
+          el.style.visibility=depth>0&&x>=0&&x<=innerWidth&&y>=0&&y<=innerHeight?'visible':'hidden';
+          el.style.left=x+'px';el.style.top=y+'px';
+        });
+      }
+      function refresh(){if(!frame)frame=requestAnimationFrame(draw)}
+      function move(){fast=true;refresh();clearTimeout(idle);idle=setTimeout(()=>{fast=false;refresh()},150)}
+      function zoom(value){fov=Math.max(42,Math.min(90,value));move()}
+      const points=new Map();
+      function span(){const [a,b]=points.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+      canvas.onpointerdown=e=>{points.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId)};
+      canvas.onpointermove=e=>{
+        const prev=points.get(e.pointerId);if(!prev)return;
+        const before=points.size===2?span():0;points.set(e.pointerId,e);
+        if(before){zoom(fov*before/Math.max(1,span()));return}
+        lon-=(e.clientX-prev.clientX)*fov/innerHeight;lat+=(e.clientY-prev.clientY)*fov/innerHeight;move();
+      };
+      canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>points.delete(e.pointerId);
+      canvas.onwheel=e=>{e.preventDefault();zoom(fov+e.deltaY*.025)};
+      addEventListener('resize',refresh);
+      software=url=>{
+        const ticket=++textureReq,img=new Image();
+        loading.hidden=false;loading.textContent='Abriendo panorama 360°…';
+        src=null;canvas.style.visibility='hidden';$('#s360Hotspots').style.opacity='0';
+        const fail=()=>{if(ticket===textureReq)loading.textContent='No se pudo abrir la panorámica. Selecciona otra escena.'};
+        img.crossOrigin='anonymous';img.onerror=fail;
+        img.onload=()=>{
+          if(ticket!==textureReq)return;
+          try{
+            const buf=document.createElement('canvas'),g=buf.getContext('2d',{willReadFrequently:true});
+            W=buf.width=Math.min(4096,img.naturalWidth);H=buf.height=Math.round(W*img.naturalHeight/img.naturalWidth);
+            g.drawImage(img,0,0,W,H);src=new Uint32Array(g.getImageData(0,0,W,H).data.buffer);buf.width=0;
+            fast=false;draw();canvas.style.visibility='visible';loading.hidden=true;$('#s360Hotspots').style.opacity='1';
+          }catch(error){console.warn(error);fail()}
+        };
+        img.src=url;
+      };
+    }
     function fitPanorama(){
       const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
       const budget=navigator.deviceMemory<=4?4194304:8388608;
@@ -116,13 +193,14 @@
         #endif
       `);
     }
-    function loadTexture(scene){const url=mediaUrl(scene.panorama_path);$('#s360Bg').style.backgroundImage=`url('${url}')`;if(!THREE||!material||!url){$('#s360Loading').hidden=true;return}const req=++textureReq;$('#s360Loading').hidden=false;new THREE.TextureLoader().load(url,t=>{if(req!==textureReq){t.dispose();return}if(renderer)renderer.domElement.style.visibility='visible';$('#s360Loading').textContent='Abriendo panorama 360°…';t.colorSpace=THREE.SRGBColorSpace;
+    function loadTexture(scene){const url=mediaUrl(scene.panorama_path);$('#s360Bg').style.backgroundImage=`url('${url}')`;if(software)return software(url);if(!THREE||!material||!url){$('#s360Loading').hidden=true;return}const req=++textureReq;$('#s360Loading').hidden=false;new THREE.TextureLoader().load(url,t=>{if(req!==textureReq){t.dispose();return}if(renderer)renderer.domElement.style.visibility='visible';$('#s360Loading').textContent='Abriendo panorama 360°…';t.colorSpace=THREE.SRGBColorSpace;
       t.wrapS=THREE.RepeatWrapping;
       t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
       renderer.domElement.dataset.sourceSize=t.image.width+'x'+t.image.height;
       if(texture)texture.dispose();texture=t;material.map=t;material.needsUpdate=true;$('#s360Loading').hidden=true},undefined,()=>{if(req!==textureReq)return;$('#s360Loading').hidden=true;if(material){material.map=null;material.needsUpdate=true}if(texture){texture.dispose();texture=null}if(renderer)renderer.domElement.style.visibility='hidden';$('#s360Loading').textContent='Panorama no disponible. Puedes continuar el recorrido.';$('#s360Loading').hidden=false})}
-    function renderScene(announce=true){const scene=scenes[current];if(!scene)return;lon=Number(scene.initial_yaw)||0;lat=Number(scene.initial_pitch)||0;$('#s360Brand').textContent=territory.brand||territory.name.toUpperCase();$('#s360Label').textContent=scene.label||`ESCENA ${current+1}`;$('#s360Title').textContent=scene.title;$('#s360Desc').textContent=scene.description||'';$('#s360Num').textContent=String(current+1).padStart(2,'0');$('#s360Total').textContent=String(scenes.length).padStart(2,'0');$('#s360Prev').disabled=current===0;$('#s360Next').textContent=current===scenes.length-1?'Finalizar →':'Continuar →';$('#s360Progress').innerHTML=scenes.map((s,i)=>`<button class="${i===current?'on':''}" data-scene="${i}" aria-current="${i===current?'step':'false'}" aria-label="${esc(s.plain_title||s.title)}"></button>`).join('');$('#s360Hotspots').innerHTML=(scene.hotspots||[]).map((h,i)=>`<button class="s360-hotspot" data-hot="${i}" aria-label="Explorar ${esc(h.title)}"><span>${esc(h.title)}</span></button>`).join('');loadTexture(scene);if(announce)speak(scene.narration)}
-    async function init3D(){try{await ensureThree();world=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});fitPanorama();renderer.outputColorSpace=THREE.SRGBColorSpace;$('#s360Canvas').appendChild(renderer.domElement);const g=new THREE.SphereGeometry(100,160,96);g.scale(-1,1,1);material=new THREE.MeshBasicMaterial({color:0xffffff});material.onBeforeCompile=detailFilter;mesh=new THREE.Mesh(g,material);world.add(mesh);const pointers=new Map();
+    function renderScene(announce=true){const scene=scenes[current];if(!scene)return;lon=Number(scene.initial_yaw)||0;lat=Number(scene.initial_pitch)||0;$('#s360Brand').textContent=territory.brand||territory.name.toUpperCase();$('#s360Label').textContent=scene.label||`ESCENA ${current+1}`;$('#s360Title').textContent=scene.title;$('#s360Title').style.fontSize=scene.title.length>40?'clamp(1.6rem,3.2vw,3.5rem)':'';$('#s360Desc').textContent=scene.description||'';$('#s360Num').textContent=String(current+1).padStart(2,'0');$('#s360Total').textContent=String(scenes.length).padStart(2,'0');$('#s360Prev').disabled=current===0;$('#s360Next').textContent=current===scenes.length-1?'Finalizar →':'Continuar →';$('#s360Progress').innerHTML=scenes.map((s,i)=>`<button class="${i===current?'on':''}" data-scene="${i}" aria-current="${i===current?'step':'false'}" aria-label="${esc(s.plain_title||s.title)}"></button>`).join('');$('#s360Hotspots').innerHTML=(scene.hotspots||[]).map((h,i)=>`<button class="s360-hotspot" data-hot="${i}" aria-label="Explorar ${esc(h.title)}"><span>${esc(h.title)}</span></button>`).join('');loadTexture(scene);if(announce)speak(scene.narration)}
+    async function init3D(){try{await ensureThree();world=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});fitPanorama();renderer.outputColorSpace=THREE.SRGBColorSpace;$('#s360Canvas').appendChild(renderer.domElement);
+      renderer.domElement.addEventListener('webglcontextlost',()=>{startSoftware();if(scenes[current])loadTexture(scenes[current])});const g=new THREE.SphereGeometry(100,160,96);g.scale(-1,1,1);material=new THREE.MeshBasicMaterial({color:0xffffff});material.onBeforeCompile=detailFilter;mesh=new THREE.Mesh(g,material);world.add(mesh);const pointers=new Map();
       const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
       function release(e){pointers.delete(e.pointerId);drag=false}
       renderer.domElement.addEventListener('lostpointercapture',release);
@@ -131,7 +209,7 @@
         const previous=pointers.size===2?span():0;
         pointers.set(e.pointerId,e);
         if(previous>0){camera.fov=Math.max(42,Math.min(90,camera.fov*previous/Math.max(1,span())));camera.updateProjectionMatrix();return}
-        if(!drag)return;lon=startLon-(e.clientX-startX)*.12;lat=startLat+(e.clientY-startY)*.1});renderer.domElement.addEventListener('pointerup',e=>{release(e);renderer.domElement.releasePointerCapture?.(e.pointerId)});renderer.domElement.addEventListener('pointercancel',release);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camera.fov=Math.max(42,Math.min(90,camera.fov+e.deltaY*.025));camera.updateProjectionMatrix()},{passive:false});addEventListener('resize',fitPanorama);(function loop(){requestAnimationFrame(loop);lat=Math.max(-89.99,Math.min(89.99,lat));camera.lookAt(angleVector(lon,lat,100));renderer.render(world,camera);positionHotspots()})();renderScene(false)}catch(e){console.warn('Vista 3D no disponible, se usa imagen panorámica.',e);$('#s360Loading').hidden=true}}
+        if(!drag)return;lon=startLon-(e.clientX-startX)*.12;lat=startLat+(e.clientY-startY)*.1});renderer.domElement.addEventListener('pointerup',e=>{release(e);renderer.domElement.releasePointerCapture?.(e.pointerId)});renderer.domElement.addEventListener('pointercancel',release);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camera.fov=Math.max(42,Math.min(90,camera.fov+e.deltaY*.025));camera.updateProjectionMatrix()},{passive:false});addEventListener('resize',fitPanorama);(function loop(){if(software)return;requestAnimationFrame(loop);lat=Math.max(-89.99,Math.min(89.99,lat));camera.lookAt(angleVector(lon,lat,100));renderer.render(world,camera);positionHotspots()})();renderScene(false)}catch(e){console.warn('Vista 3D no disponible, se usa imagen panorámica.',e);startSoftware()}}
     function markExploration(kind){try{const key='sdl-visitor-exploration-v2',v=JSON.parse(localStorage.getItem(key)||'{}')||{};localStorage.setItem(key,JSON.stringify({...v,[kind]:true}))}catch{}}
     function updateSceneUrl(){history.replaceState({},'',`/tour?territory=${encodeURIComponent(territory.slug)}&scene=${encodeURIComponent(scenes[current].id)}`)}
     function begin(i=0){markExploration('tour');scenes=territory.scenes;current=Number.isInteger(i)&&i>=0&&i<scenes.length?i:0;started=true;$('#s360Intro').hidden=true;if(music)ambient.play().catch(()=>{});renderScene(true);updateSceneUrl()}
