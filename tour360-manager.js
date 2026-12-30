@@ -63,6 +63,34 @@
       @media(prefers-reduced-motion:reduce){#sdl360App *,#sdl360App *:before,#sdl360App *:after{animation:none!important;transition:none!important}}
     `;document.head.appendChild(s);
   }
+  function paintSphere(canvas,ctx,src,W,H,lon,lat,fov,fast,innerWidth,innerHeight){
+    const rad=Math.PI/180;
+        const scale=Math.min(devicePixelRatio||1,Math.sqrt((fast?220000:2073600)/(innerWidth*innerHeight)));
+        const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
+        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+        const out=ctx.createImageData(w,h),dst=out.data,pixels=new Uint32Array(dst.buffer);
+        const tan=Math.tan(fov*rad/2),sn=Math.sin(lat*rad),cs=Math.cos(lat*rad);
+        const yaw=((lon%360)+360)%360/360;
+        for(let j=0,k=0;j<h;j++){
+          const y=(1-(2*j+1)/h)*tan,fy=sn+y*cs,fx=cs-y*sn;
+          for(let i=0;i<w;i++,k+=4){
+            const x=(2*i+1-w)*tan/h;
+            const u=(yaw+Math.atan2(x,fx)/(2*Math.PI)+1)%1*W;
+            const v=Math.min(H-1,Math.max(0,(.5-Math.atan2(fy,Math.sqrt(fx*fx+x*x))/Math.PI)*H));
+            const a=u|0,b=v|0,n=b*W+a;
+            if(fast){pixels[k>>2]=src[n];continue}
+            const right=a===W-1?1-W:1,down=b===H-1?0:W;
+            const A=src[n],B=src[n+right],C=src[n+down],D=src[n+down+right],p=u-a,q=v-b;
+            for(let c=0;c<3;c++){
+              const t=c*8;
+              dst[k+c]=(((A>>>t&255)*(1-p)+(B>>>t&255)*p)*(1-q)+((C>>>t&255)*(1-p)+(D>>>t&255)*p)*q);
+            }
+            dst[k+3]=255;
+          }
+        }
+        ctx.putImageData(out,0,0);
+    return {tan,sn,cs};
+  }
   async function initTourRuntime(){
     const query=new URLSearchParams(location.search),requestedTerritory=query.get('territory'),requestedScene=query.get('scene'),direct=!!(requestedTerritory||requestedScene);
     const failDirect=message=>{const gate=document.getElementById('sdlDirectTourGate');if(gate){gate.querySelector('p').textContent=message;gate.querySelector('a').hidden=false}};
@@ -107,30 +135,7 @@
         frame=0;
         if(!src)return;
         lat=Math.max(-89.99,Math.min(89.99,lat));
-        const scale=Math.min(devicePixelRatio||1,Math.sqrt((fast?220000:2073600)/(innerWidth*innerHeight)));
-        const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
-        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-        const out=ctx.createImageData(w,h),dst=out.data,pixels=new Uint32Array(dst.buffer);
-        const tan=Math.tan(fov*rad/2),sn=Math.sin(lat*rad),cs=Math.cos(lat*rad);
-        const yaw=((lon%360)+360)%360/360;
-        for(let j=0,k=0;j<h;j++){
-          const y=(1-(2*j+1)/h)*tan,fy=sn+y*cs,fx=cs-y*sn;
-          for(let i=0;i<w;i++,k+=4){
-            const x=(2*i+1-w)*tan/h;
-            const u=(yaw+Math.atan2(x,fx)/(2*Math.PI)+1)%1*W;
-            const v=Math.min(H-1,Math.max(0,(.5-Math.atan2(fy,Math.sqrt(fx*fx+x*x))/Math.PI)*H));
-            const a=u|0,b=v|0,n=b*W+a;
-            if(fast){pixels[k>>2]=src[n];continue}
-            const right=a===W-1?1-W:1,down=b===H-1?0:W;
-            const A=src[n],B=src[n+right],C=src[n+down],D=src[n+down+right],p=u-a,q=v-b;
-            for(let c=0;c<3;c++){
-              const t=c*8;
-              dst[k+c]=(((A>>>t&255)*(1-p)+(B>>>t&255)*p)*(1-q)+((C>>>t&255)*(1-p)+(D>>>t&255)*p)*q);
-            }
-            dst[k+3]=255;
-          }
-        }
-        ctx.putImageData(out,0,0);
+        const {sn,cs,tan}=paintSphere(canvas,ctx,src,W,H,lon,lat,fov,fast,innerWidth,innerHeight);
         $('#s360Hotspots').querySelectorAll('[data-hot]').forEach((el,i)=>{
           const spot=scenes[current].hotspots[i],a=(Number(spot.yaw||0)-lon)*rad,b=Number(spot.pitch||0)*rad;
           const z=Math.cos(b)*Math.cos(a),depth=cs*z+sn*Math.sin(b);
@@ -270,14 +275,73 @@ async function uploadImage(file,prefix){if(!file)return null;if(file.size>50*102
     async function deleteScene(id){const s=scenes.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar la escena “${s.title}” y todos sus hotspots?`))return;try{const r=await sb.from('tour_scenes').delete().eq('id',id);if(r.error)throw r.error;/* Retain shared panorama files until references are audited. */if(selectedScene?.id===id)selectedScene=null;msg(panel,'Escena eliminada.');await loadAll()}catch(e){msg(panel,e.message,true)}}
     async function moveScene(id,dir){const list=scenes.filter(s=>s.territory_id===selectedTerritory.id).sort((a,b)=>a.sort_order-b.sort_order),i=list.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=list.length)return;const a=list[i],b=list[j],ao=a.sort_order,bo=b.sort_order;await Promise.all([sb.from('tour_scenes').update({sort_order:bo}).eq('id',a.id),sb.from('tour_scenes').update({sort_order:ao}).eq('id',b.id)]);await loadAll()}
     function hotspotForm(h={}){return `<form id="s360HotForm" data-sdl-draft-context="${esc(selectedScene?.id||'')}"><input id="s360HId" type="hidden" value="${esc(h.id||'')}"><div class="formgrid"><div class="fld span2"><label>TÍTULO DEL DESTELLO</label><input id="s360HTitle" required value="${esc(h.title||'')}"></div><div class="fld span2"><label>TEXTO</label><textarea id="s360HBody">${esc(h.body||'')}</textarea></div><div class="fld"><label>YAW</label><input id="s360HYaw" type="number" step="0.1" value="${esc(h.yaw??0)}"></div><div class="fld"><label>PITCH</label><input id="s360HPitch" type="number" step="0.1" value="${esc(h.pitch??0)}"></div><div class="fld"><label>ENLACE OPCIONAL</label><input id="s360HHref" value="${esc(h.href||'')}" placeholder="/personajes"></div><div class="fld"><label>TEXTO DEL ENLACE</label><input id="s360HLink" value="${esc(h.link_label||'')}"></div><div class="fld"><label>ORDEN</label><input id="s360HOrder" type="number" value="${esc(h.sort_order??100)}"></div><div class="fld"><label>PUBLICADO</label><select id="s360HPublished"><option value="true" ${h.is_published!==false?'selected':''}>Sí</option><option value="false" ${h.is_published===false?'selected':''}>No</option></select></div></div><div class="toolbar"><button class="btn pri" type="submit">GUARDAR DESTELLO</button><button class="btn" type="button" id="s360HClear">NUEVO DESTELLO</button></div></form>`}
-    async function renderHotspots(){if(!selectedScene){body.innerHTML='<div class="sdl360-empty">Selecciona una escena y pulsa “Hotspots”.</div>';return}const list=hotspots.filter(h=>h.scene_id===selectedScene.id);body.innerHTML=`<div class="sdl360-box"><h3>${esc(selectedScene.title)} · Editor visual de hotspots</h3><p>Arrastra para mirar alrededor. <b>Haz clic directamente sobre la panorámica</b> para colocar el destello; las coordenadas se guardarán automáticamente.</p><div class="sdl360-editor" id="s360Editor"><span class="sdl360-editor-tip">ARRASTRA PARA MIRAR · CLIC PARA COLOCAR</span><i class="sdl360-editor-marker" id="s360EditorMarker" hidden></i></div><div class="sdl360-admin-grid"><div><h3>Destellos existentes</h3><div class="sdl360-list">${list.map(h=>`<article class="sdl360-item"><b>${esc(h.title)}</b><small>yaw ${Number(h.yaw).toFixed(1)} · pitch ${Number(h.pitch).toFixed(1)}</small><div class="sdl360-tools"><button data-hedit="${h.id}">Editar / localizar</button><button class="danger" data-hdel="${h.id}">Eliminar</button></div></article>`).join('')||'<div class="sdl360-empty">Haz clic en la panorámica para crear el primer destello.</div>'}</div></div><div><h3 id="s360HFormTitle">Nuevo destello</h3>${hotspotForm({})}</div></div></div>`;body.querySelectorAll('[data-hedit]').forEach(b=>b.onclick=()=>editHotspot(b.dataset.hedit));body.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>deleteHotspot(b.dataset.hdel));wireHotForm();editor?.dispose?.();editor=await createHotspotViewer(body.querySelector('#s360Editor'),selectedScene,(yaw,pitch)=>{body.querySelector('#s360HYaw').value=yaw.toFixed(1);body.querySelector('#s360HPitch').value=pitch.toFixed(1);editor.showMarker(yaw,pitch);body.querySelector('#s360HTitle').focus()});}
+    async function renderHotspots(){if(!selectedScene){body.innerHTML='<div class="sdl360-empty">Selecciona una escena y pulsa “Hotspots”.</div>';return}const list=hotspots.filter(h=>h.scene_id===selectedScene.id);body.innerHTML=`<div class="sdl360-box"><h3>${esc(selectedScene.title)} · Editor visual de hotspots</h3><p>Arrastra para mirar alrededor. <b>Haz clic directamente sobre la panorámica</b> para colocar el destello; las coordenadas se guardarán automáticamente.</p><div class="sdl360-editor" id="s360Editor"><span class="sdl360-editor-tip">ARRASTRA PARA MIRAR · CLIC PARA COLOCAR</span><i class="sdl360-editor-marker" id="s360EditorMarker" hidden></i></div><div class="sdl360-admin-grid"><div><h3>Destellos existentes</h3><div class="sdl360-list">${list.map(h=>`<article class="sdl360-item"><b>${esc(h.title)}</b><small>yaw ${Number(h.yaw).toFixed(1)} · pitch ${Number(h.pitch).toFixed(1)}</small><div class="sdl360-tools"><button data-hedit="${h.id}">Editar / localizar</button><button class="danger" data-hdel="${h.id}">Eliminar</button></div></article>`).join('')||'<div class="sdl360-empty">Haz clic en la panorámica para crear el primer destello.</div>'}</div></div><div><h3 id="s360HFormTitle">Nuevo destello</h3>${hotspotForm({})}</div></div></div>`;body.querySelectorAll('[data-hedit]').forEach(b=>b.onclick=()=>editHotspot(b.dataset.hedit));body.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>deleteHotspot(b.dataset.hdel));wireHotForm();editor?.dispose?.();editor=await createHotspotViewer(body.querySelector('#s360Editor'),selectedScene,(yaw,pitch)=>{body.querySelector('#s360HYaw').value=yaw.toFixed(1);body.querySelector('#s360HPitch').value=pitch.toFixed(1);editor.showMarker(yaw,pitch);body.querySelector('#s360HTitle').focus({preventScroll:true})});}
     function wireHotForm(){const form=body.querySelector('#s360HotForm');if(!form)return;form.onsubmit=saveHotspot;body.querySelector('#s360HClear').onclick=()=>{form.reset();body.querySelector('#s360HId').value='';body.querySelector('#s360HOrder').value='100';body.querySelector('#s360HPublished').value='true';body.querySelector('#s360HFormTitle').textContent='Nuevo destello';editor?.hideMarker?.()};['#s360HYaw','#s360HPitch'].forEach(q=>body.querySelector(q)?.addEventListener('input',()=>editor?.showMarker?.(Number(body.querySelector('#s360HYaw').value)||0,Number(body.querySelector('#s360HPitch').value)||0)))}
     function editHotspot(id){const h=hotspots.find(x=>x.id===id);if(!h)return;body.querySelector('#s360HId').value=h.id;body.querySelector('#s360HTitle').value=h.title||'';body.querySelector('#s360HBody').value=h.body||'';body.querySelector('#s360HYaw').value=h.yaw;body.querySelector('#s360HPitch').value=h.pitch;body.querySelector('#s360HHref').value=h.href||'';body.querySelector('#s360HLink').value=h.link_label||'';body.querySelector('#s360HOrder').value=h.sort_order||100;body.querySelector('#s360HPublished').value=String(h.is_published);body.querySelector('#s360HFormTitle').textContent='Editar destello';editor?.showMarker?.(Number(h.yaw)||0,Number(h.pitch)||0)}
     async function saveHotspot(e){e.preventDefault();msg(panel,'Guardando destello…');try{const id=body.querySelector('#s360HId').value,p={scene_id:selectedScene.id,title:body.querySelector('#s360HTitle').value.trim(),body:body.querySelector('#s360HBody').value.trim()||null,yaw:Number(body.querySelector('#s360HYaw').value)||0,pitch:Number(body.querySelector('#s360HPitch').value)||0,href:body.querySelector('#s360HHref').value.trim()||null,link_label:body.querySelector('#s360HLink').value.trim()||null,sort_order:Number(body.querySelector('#s360HOrder').value)||100,is_published:body.querySelector('#s360HPublished').value==='true',updated_at:new Date().toISOString()};if(!p.title)throw new Error('Escribe un título para el destello.');const r=id?await sb.from('tour_hotspots').update(p).eq('id',id):await sb.from('tour_hotspots').insert(p);if(r.error)throw r.error;msg(panel,'Destello guardado en la panorámica.');await loadAll();setTab('hotspots')}catch(e){msg(panel,e.message,true)}}
     async function deleteHotspot(id){if(!confirm('¿Eliminar este destello?'))return;const r=await sb.from('tour_hotspots').delete().eq('id',id);if(r.error)msg(panel,r.error.message,true);else{msg(panel,'Destello eliminado.');await loadAll();setTab('hotspots')}}
+    function softwareEditor(host,scene,onPlace){
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false}),marker=host.querySelector('#s360EditorMarker');
+      const img=new Image(),rad=Math.PI/180;
+      let lon=Number(scene.initial_yaw)||0,lat=Number(scene.initial_pitch)||0,fov=72,point=null,press=null,src,W,H,frame=0,alive=true;
+      const note=document.createElement('span');note.className='sdl360-editor-tip';note.textContent='Cargando panorama…';
+      host.append(canvas,note);canvas.style.touchAction='none';
+      function draw(){
+        frame=0;const w=host.clientWidth,h=host.clientHeight;
+        if(!alive||!src||!w||!h)return;
+        const {tan,sn,cs}=paintSphere(canvas,ctx,src,W,H,lon,lat,fov,!!press,w,h);
+        if(!point){marker.hidden=true;return}
+        const a=(point.yaw-lon)*rad,b=point.pitch*rad,z=Math.cos(b)*Math.cos(a),depth=cs*z+sn*Math.sin(b);
+        const x=w/2+h*Math.cos(b)*Math.sin(a)/(2*tan*depth),y=h/2-h*(cs*Math.sin(b)-sn*z)/(2*tan*depth);
+        marker.hidden=!(depth>0&&x>=0&&x<=w&&y>=0&&y<=h);
+        marker.style.left=x+'px';marker.style.top=y+'px';
+      }
+      function refresh(){if(alive&&!frame)frame=requestAnimationFrame(draw)}
+      function showMarker(yaw,pitch){point={yaw,pitch};refresh()}
+      function hideMarker(){point=null;marker.hidden=true}
+      canvas.onpointerdown=e=>{
+        if(!src||press||e.button!==0)return;
+        press={id:e.pointerId,x:e.clientX,y:e.clientY,lon,lat,moved:false};canvas.setPointerCapture(e.pointerId);
+      };
+      canvas.onpointermove=e=>{
+        if(press?.id!==e.pointerId)return;
+        const dx=e.clientX-press.x,dy=e.clientY-press.y;
+        if(!press.moved&&Math.hypot(dx,dy)<=6)return;
+        press.moved=true;lon=press.lon-dx*fov/host.clientHeight;
+        lat=Math.max(-89.99,Math.min(89.99,press.lat+dy*fov/host.clientHeight));refresh();
+      };
+      canvas.onpointerup=e=>{
+        if(press?.id!==e.pointerId)return;
+        const prev=press;press=null;refresh();
+        if(prev.moved||Math.hypot(e.clientX-prev.x,e.clientY-prev.y)>6)return;
+        const r=canvas.getBoundingClientRect(),t=2*Math.tan(fov*rad/2)/r.height;
+        const x=(e.clientX-r.left-r.width/2)*t,y=(r.height/2-e.clientY+r.top)*t;
+        const sn=Math.sin(lat*rad),cs=Math.cos(lat*rad),z=cs-y*sn;
+        const yaw=((lon+Math.atan2(x,z)/rad)%360+540)%360-180,pitch=Math.atan2(sn+y*cs,Math.hypot(x,z))/rad;
+        showMarker(yaw,pitch);onPlace(yaw,pitch);
+      };
+      canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(press?.id===e.pointerId){press=null;refresh()}};
+      canvas.onwheel=e=>{e.preventDefault();fov=Math.max(42,Math.min(90,fov+e.deltaY*.025));refresh()};
+      const ro=new ResizeObserver(refresh);ro.observe(host);
+      img.crossOrigin='anonymous';img.onerror=()=>{note.textContent='No se pudo cargar la panorámica. Revisa la imagen de la escena.'};
+      img.onload=()=>{
+        if(!alive)return;
+        try{
+          const buf=document.createElement('canvas'),g=buf.getContext('2d',{willReadFrequently:true});
+          W=buf.width=Math.min(4096,img.naturalWidth);H=buf.height=Math.round(W*img.naturalHeight/img.naturalWidth);
+          g.drawImage(img,0,0,W,H);src=new Uint32Array(g.getImageData(0,0,W,H).data.buffer);buf.width=0;note.remove();refresh();
+        }catch(e){img.onerror()}
+      };
+      img.src=mediaUrl(scene.panorama_path);
+      return {showMarker,hideMarker,dispose(){alive=false;ro.disconnect();cancelAnimationFrame(frame);img.onload=img.onerror=null;src=null;canvas.remove();note.remove()}};
+    }
     async function createHotspotViewer(host,scene,onPlace){
+      try{return await webglEditor(host,scene,onPlace)}
+      catch(error){console.warn('Editor 360° en modo compatible',error);host.querySelector('canvas')?.remove();return softwareEditor(host,scene,onPlace)}
+    }
+    async function webglEditor(host,scene,onPlace){
       await ensureThree();const world=new THREE.Scene(),camera=new THREE.PerspectiveCamera(72,host.clientWidth/host.clientHeight,.1,220),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);const g=new THREE.SphereGeometry(100,160,96);g.scale(-1,1,1);const material=new THREE.MeshBasicMaterial({color:0xffffff}),mesh=new THREE.Mesh(g,material);world.add(mesh);let texture=null,lon=Number(scene.initial_yaw)||0,lat=Number(scene.initial_pitch)||0,drag=false,moved=0,sx=0,sy=0,slon=0,slat=0,markerYaw=null,markerPitch=null;const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),marker=host.querySelector('#s360EditorMarker');new THREE.TextureLoader().load(mediaUrl(scene.panorama_path),t=>{t.colorSpace=THREE.SRGBColorSpace;texture=t;material.map=t;material.needsUpdate=true});const angle=(yaw,pitch,r=80)=>{const py=THREE.MathUtils.degToRad(pitch),yy=THREE.MathUtils.degToRad(yaw);return new THREE.Vector3(r*Math.cos(py)*Math.cos(yy),r*Math.sin(py),r*Math.cos(py)*Math.sin(yy))};const showMarker=(yaw,pitch)=>{markerYaw=yaw;markerPitch=pitch;marker.hidden=false};const hideMarker=()=>{markerYaw=markerPitch=null;marker.hidden=true};renderer.domElement.addEventListener('pointerdown',e=>{drag=true;moved=0;sx=e.clientX;sy=e.clientY;slon=lon;slat=lat;renderer.domElement.setPointerCapture?.(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;moved=Math.max(moved,Math.hypot(dx,dy));lon=slon-dx*.12;lat=slat+dy*.1});renderer.domElement.addEventListener('pointerup',e=>{drag=false;renderer.domElement.releasePointerCapture?.(e.pointerId);if(moved>6)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(mesh)[0];if(!hit)return;const p=hit.point.clone().normalize(),pitch=THREE.MathUtils.radToDeg(Math.asin(p.y)),yaw=THREE.MathUtils.radToDeg(Math.atan2(p.z,p.x));showMarker(yaw,pitch);onPlace(yaw,pitch)});renderer.domElement.addEventListener('pointercancel',()=>drag=false);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camera.fov=Math.max(42,Math.min(90,camera.fov+e.deltaY*.025));camera.updateProjectionMatrix()},{passive:false});let alive=true;(function loop(){if(!alive)return;requestAnimationFrame(loop);lat=Math.max(-89.99,Math.min(89.99,lat));camera.lookAt(angle(lon,lat,100));renderer.render(world,camera);if(markerYaw!=null){const p=angle(markerYaw,markerPitch).project(camera),dir=new THREE.Vector3();camera.getWorldDirection(dir);const visible=angle(markerYaw,markerPitch).normalize().dot(dir)>.05;if(visible&&Math.abs(p.x)<1.2&&Math.abs(p.y)<1.2){marker.hidden=false;marker.style.left=`${(p.x*.5+.5)*host.clientWidth}px`;marker.style.top=`${(-p.y*.5+.5)*host.clientHeight}px`}else marker.hidden=true}})();const ro=new ResizeObserver(()=>{if(!alive)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)});ro.observe(host);return{showMarker,hideMarker,dispose(){alive=false;ro.disconnect();renderer.dispose();g.dispose();material.dispose();texture?.dispose();renderer.domElement.remove()}}}
-    function render(){if(tab==='territories')renderTerritories();else if(tab==='scenes')renderScenes();else renderHotspots().catch(e=>msg(panel,e.message,true))}
+    function render(){editor?.dispose?.();editor=null;if(tab==='territories')renderTerritories();else if(tab==='scenes')renderScenes();else renderHotspots().catch(e=>msg(panel,e.message,true))}
     try{await loadAll()}catch(e){msg(panel,e.message,true)}
     const dash=document.getElementById('dashboard');if(dash)new MutationObserver(()=>{if(!dash.classList.contains('hidden'))loadAll().catch(()=>{})}).observe(dash,{attributes:true,attributeFilter:['class']});
   }
