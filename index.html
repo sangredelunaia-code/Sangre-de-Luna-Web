@@ -810,6 +810,60 @@ html.sdl-public-modal-open{overflow:hidden}
  if(!home||q.has('admin')||q.has('welcome-preview')||location.pathname==='/admin')return;
  const theme=new Audio('/assets/blood-moon-theme.mp3');
  theme.loop=true;theme.volume=.18;theme.preload='metadata';
+ function connectWave(){
+   const wave=document.querySelector('.sound-note .wave'),Context=window.AudioContext||window.webkitAudioContext;
+   if(!wave||!Context)return;
+   const bars=[...wave.children],mid=(bars.length-1)/2,reduce=matchMedia('(prefers-reduced-motion: reduce)');
+   const levels=new Float32Array(bars.length);
+   let ctx,source,meter,data,frame=0,last=0,visible=true;
+   function stop(){
+     cancelAnimationFrame(frame);frame=0;levels.fill(0);
+     for(const bar of bars){bar.style.transform='scaleY(.085)';bar.style.opacity='.55'}
+   }
+   for(const bar of bars){bar.style.height='34px';bar.style.transformOrigin='center'}
+   stop();
+   function draw(now){
+     frame=0;
+     if(theme.paused||!visible||document.hidden||reduce.matches||!meter)return stop();
+     if(now-last>=30){
+       last=now;meter.getByteFrequencyData(data);
+       bars.forEach((bar,i)=>{
+         const distance=Math.abs(i-mid)/mid;
+         const bin=Math.max(1,Math.round(58*Math.pow(190,distance)*meter.fftSize/ctx.sampleRate));
+         const width=Math.max(1,Math.round(bin*.12));
+         let peak=0;
+         for(let j=bin;j<Math.min(bin+width,data.length);j++)peak=Math.max(peak,data[j]);
+         const gain=Math.min(1,Math.max(0,(peak-38)/205));
+         const target=gain*(1-.64*distance)*(.89+.11*Math.cos(i*2.7));
+         levels[i]+=(target-levels[i])*(target>levels[i] ? .68 : .19);
+         bar.style.transform='scaleY('+(.085+.915*levels[i]).toFixed(3)+')';
+         bar.style.opacity=(.55+.45*gain).toFixed(2);
+       });
+     }
+     frame=requestAnimationFrame(draw);
+   }
+   function start(){
+     if(theme.paused||!visible||document.hidden||reduce.matches)return stop();
+     try{
+       if(!ctx){ctx=new Context();ctx.addEventListener('statechange',()=>{if(ctx.state==='running')start()})}
+       if(ctx.state!=='running'){ctx.resume().catch(()=>{});return}
+       if(!source){
+         meter=ctx.createAnalyser();meter.fftSize=2048;meter.smoothingTimeConstant=.58;
+         meter.minDecibels=-96;meter.maxDecibels=-23;
+         data=new Uint8Array(meter.frequencyBinCount);
+         source=ctx.createMediaElementSource(theme);
+         source.connect(ctx.destination);source.connect(meter);
+       }
+       if(!frame)frame=requestAnimationFrame(draw);
+     }catch{stop()}
+   }
+   theme.addEventListener('playing',start);theme.addEventListener('pause',stop);
+   document.addEventListener('click',start);
+   document.addEventListener('visibilitychange',start);
+   reduce.addEventListener?.('change',start);
+   if(window.IntersectionObserver)new IntersectionObserver(([e])=>{visible=e.isIntersecting;start()}).observe(wave);
+ }
+ connectWave();
  const key='sdl-home-music',buttons=[...document.querySelectorAll('[data-home-music]')];
  let enabled=true,attempt=false;
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
