@@ -150,6 +150,7 @@ html[data-sdl-web2="tour"] #tour .topbar>.sdl-theme-slot{grid-column:1/-1;justif
   <audio id="ambient" src="/assets/blood-moon-theme.mp3" preload="metadata" loop></audio>
   <script type="module">
   (async()=>{
+    if(new URLSearchParams(location.search).has('territory'))return;
     const territories={
       citadel:{name:'La Ciudadela',brand:'TOUR DE LA CIUDADELA',intro:'Explorar La Ciudadela',finalTitle:'La Ciudadela<br>te reconoce',finalText:'Has atravesado la fortaleza de la Manada, desde sus cielos y murallas hasta el Salón del Trono del Alfa.',scenes:[
       {label:'I · VISTA DE DRON',title:'La Ciudadela desde el <em>cielo</em>',plain:'Vista aérea de la Ciudadela',image:'/assets/tour-360-dron.webp',description:'Un vuelo nocturno revela la fortaleza, los bosques y las rutas que conectan las tierras de Sangre de Luna.',narration:'Desde las alturas puedes contemplar la Ciudadela completa. Sus torres vigilan los bosques, los caminos y las tierras que se extienden bajo la luna.',hotspots:[
@@ -303,7 +304,7 @@ html[data-sdl-web2="tour"] #tour .topbar>.sdl-theme-slot{grid-column:1/-1;justif
     selectTerritory(territories[requestedTerritory]?requestedTerritory:'citadel');updateControls();init3D();
   })();
   </script>
-<script src="/tour360-manager.js?v=web2-immersive-360-v1" defer></script>
+<script src="/tour360-manager.js?v=web2-immersive-360-hd2" defer></script>
 <script src="/cronista-global.js" defer></script>
 <script>
 /* SANGRE DE LUNA · LYKOS VIEWPORT FIT
