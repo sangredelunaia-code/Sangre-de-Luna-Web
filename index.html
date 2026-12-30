@@ -685,6 +685,60 @@ async function readSetting(table,fields,extra={}){const url=new URL(db+'/rest/v1
 function safeYoutube(v){try{const u=new URL(v);if(u.protocol==='https:'&&['youtube.com','www.youtube.com','youtu.be','m.youtube.com'].includes(u.hostname)&&!u.username&&!u.password)return u.href}catch{}return ''}
 async function syncPremiere(){try{const p=await readSetting('premiere_alert','title,eyebrow,youtube_url,premiere_at,show_from,hide_at,button_text,is_active',{is_active:'eq.true'});if(!p?.is_active||!p.title)return;const now=Date.now(),from=p.show_from?Date.parse(p.show_from):null,until=p.hide_at?Date.parse(p.hide_at):null;if((from!==null&&(!Number.isFinite(from)||now<from))||(until!==null&&(!Number.isFinite(until)||now>=until)))return;const href=safeYoutube(p.youtube_url);if(!href)return;const box=el('section','premiere-home'),copy=el('div');copy.append(el('div','series-label',p.eyebrow||'ESTRENO'),el('h2','',p.title));if(p.premiere_at&&Number.isFinite(Date.parse(p.premiere_at)))copy.append(el('p','',new Intl.DateTimeFormat('es-EC',{dateStyle:'full',timeStyle:'short',timeZone:'America/Guayaquil'}).format(new Date(p.premiere_at))+' · Ecuador'));const a=el('a','gold-btn main-btn',p.button_text||'Ver estreno ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.append(copy,a);document.querySelector('#dynamic-chapter')?.before(box)}catch{}}
 readSetting('site_episode_feature_settings','image_url,image_path,featured_character_id,image_fit,image_position_x,image_position_y').then(p=>{homeFeatureSettings=p;syncHome()}).catch(()=>{});syncPremiere();
+// Public entry announcement, independent of the premiere banner.
+(async function entryAnnouncement(){
+ const home=()=>['/','/index','/index.html'].includes(location.pathname)&&['','#inicio','#/inicio'].includes(location.hash);
+ const q=new URLSearchParams(location.search);
+ if(!home()||q.has('admin')||q.has('welcome-preview'))return;
+ while(!window.SDLWelcomeGateDone&&!window.SDLWelcomeGateExpired&&performance.now()<12000)
+   await new Promise(resolve=>setTimeout(resolve,100));
+ const welcome=document.querySelector('dialog.sdl-welcome-open,dialog[class*="sdl-welcome"][open]');
+ if(welcome)await new Promise(resolve=>welcome.addEventListener('close',resolve,{once:true}));
+ if(!home())return;
+ const [p]=await Promise.all([readSetting('site_popup','is_active,media_type,image_path,video_path,youtube_url,image_format,title,button_text,button_url,starts_at,ends_at,display_mode,updated_at',{is_active:'eq.true'}),new Promise(resolve=>setTimeout(resolve,10000))]);
+ if(!p?.is_active||!home()||Date.parse(p.starts_at)>Date.now()||Date.parse(p.ends_at)<=Date.now())return;
+ const seen='sdl-promo:'+(p.updated_at||'1');
+ try{if(p.display_mode==='once_per_session'&&sessionStorage.getItem(seen))return}catch{}
+ const box=document.createElement('dialog'),title=p.title||'Sangre de Luna';
+ box.setAttribute('aria-label',title);
+ box.style.cssText='position:fixed;inset:0;margin:auto;padding:12px;box-sizing:border-box;width:min(94vw,860px);max-height:92dvh;overflow:auto;background:#100f10;color:white;border:1px solid #b99a68;border-radius:14px;box-shadow:0 0 0 100vmax #000b;text-align:center';
+ const close=document.createElement('button');
+ close.textContent='Cerrar ×';close.style.cssText='display:block;margin:0 0 10px auto;padding:8px 14px;background:#282321;color:white;border:1px solid #b99a68;cursor:pointer';
+ close.onclick=()=>box.close();box.append(close);
+ const yt=p.media_type==='youtube',video=p.media_type==='video';
+ const media=document.createElement(yt?'iframe':video?'video':'img');
+ const ratio={'9:16':9/16,'1:1':1}[p.image_format]||16/9;
+ media.style.cssText='display:block;margin:auto;border:0;object-fit:contain;width:min(100%,'+(ratio*64)+'dvh);aspect-ratio:'+ratio;
+ let fallback='';
+ if(yt){
+   const u=new URL(p.youtube_url);
+   if(!/^(?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(u.hostname))return;
+   const id=u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop();
+   if(!/^[\w-]{11}$/.test(id))return;
+   media.src='https://www.youtube.com/embed/'+id+'?rel=0&playsinline=1';
+   media.title=title;media.allowFullscreen=true;media.referrerPolicy='strict-origin-when-cross-origin';
+   fallback='https://www.youtube.com/watch?v='+id;
+ }else{
+   const path=video?p.video_path:p.image_path;if(!path)return;
+   media.src=db+'/storage/v1/object/public/'+(video?'popup-videos/':'gallery-media/')+path;
+   if(video){media.controls=true;media.playsInline=true}else media.alt=title;
+ }
+ box.append(media);
+ if(p.title){const caption=document.createElement('p');caption.textContent=title;box.append(caption)}
+ if(p.button_url||fallback)try{
+   const url=new URL(p.button_url||fallback,location.origin);
+   if(['https:','http:'].includes(url.protocol)){
+     const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
+     a.textContent=p.button_text||(p.button_url?'Ver más':'Ver en YouTube');a.style.color='#eed3a0';box.append(a);
+   }
+ }catch{}
+ const dismiss=()=>box.close();
+ box.onclose=()=>{window.removeEventListener('hashchange',dismiss);box.remove()};
+ window.addEventListener('hashchange',dismiss);
+ document.body.append(box);box.showModal();
+ try{sessionStorage.setItem(seen,'1')}catch{}
+})().catch(error=>console.warn('Aviso de entrada:',error));
+
 
 /* Soundtrack grouping retains each published record and its individual favorite. */
 function groupedTracks(rows){const groups=new Map();for(const i of rows){const key=norm(i.title).trim();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i)}return [...groups.values()]}
