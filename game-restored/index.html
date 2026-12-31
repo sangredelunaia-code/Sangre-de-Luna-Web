@@ -39,16 +39,25 @@ html[data-sdl-web2] body #mode .modeGrid .modeCard{min-height:0;padding:20px;gap
 #mode .gameBar .sdl-editions span{display:none}
 #mode .gameBar select{max-width:44vw}
 }
+#mode .gameBar{position:relative;z-index:5}
+#mode .gameTools{margin-left:auto}
+#mode .gameBar .gameToggle{display:block;order:2;color:var(--sdl-text);background:var(--sdl-deep);border:1px solid var(--sdl-edge);border-radius:20px;padding:10px 15px;cursor:pointer}
+#mode .gameBar .gameLinks[hidden]{display:none!important}
+#mode .gameBar .gameLinks:not([hidden]){display:grid!important;grid-template-columns:1fr;position:absolute;right:3vw;top:100%;gap:0;width:min(244px,88vw);max-height:calc(100dvh - 155px);overflow:auto;overscroll-behavior:contain;padding:7px;border-radius:12px;border:1px solid var(--sdl-edge);background:#0b111b;box-shadow:0 14px 36px #0009}
+#mode .gameBar .gameLinks a{font:15px Georgia;padding:12px 14px}
+#mode .gameBar .gameLinks a:hover{background:#ffffff12;border-radius:7px}
+@media(max-width:760px){#mode .gameTools{order:3}}
 </style></head>`);
 html=html.replace('</body>',`<script>(()=>{const lobby=document.getElementById('mode');
 if(lobby){
 const bar=document.createElement('div');
 bar.className='gameBar';
-bar.innerHTML='<a href="/#/inicio" aria-label="Sangre de Luna · Inicio"><img src="/api/seo?route=brand-logo" alt="Sangre de Luna"></a><button type="button" class="gameToggle" aria-controls="gameLinks" aria-expanded="false">☰ Menú</button><nav id="gameLinks" class="gameLinks" aria-label="Menú principal"><a href="/#/inicio">Inicio</a><a href="/#/episodios">Episodios</a><a href="/#/universo">Universo</a><a href="/#/tour">Recorridos 360°</a><a href="/#/personajes">Personajes</a><a href="/#/musica">Música</a><a href="/#/multimedia">Multimedia</a></nav><div class="gameTools"><div class="sdl-theme-slot"></div></div>';
+bar.innerHTML='<a href="/#/inicio" aria-label="Sangre de Luna · Inicio"><img src="/api/seo?route=brand-logo" alt="Sangre de Luna"></a><button type="button" class="gameToggle" aria-controls="gameLinks" aria-expanded="false">☰ Menú</button><nav id="gameLinks" class="gameLinks" aria-label="Menú principal"><a href="/#/inicio">Inicio</a><a href="/#/episodios">Episodios</a><a href="/#/universo">Universo</a><a href="/#/tour">Recorridos 360°</a><a href="/#/personajes">Personajes</a><a href="/#/musica">Música</a><a href="/#/multimedia">Multimedia</a><a href="/#/manada">La Manada</a><a href="/#/historias">Historias</a><a href="/#/libro">El libro</a><a href="/#/galeria">Galería</a><a href="/#/favoritos">Mi biblioteca</a></nav><div class="gameTools"><div class="sdl-theme-slot"></div></div>';
 const toggle=bar.querySelector('.gameToggle'),links=bar.querySelector('.gameLinks');
-const compact=matchMedia('(max-width:760px)');
-function fold(){links.hidden=compact.matches;toggle.setAttribute('aria-expanded',String(!links.hidden))}
-fold();compact.addEventListener('change',fold);
+function fold(){links.hidden=true;toggle.setAttribute('aria-expanded','false')}
+fold();
+document.addEventListener('click',e=>{if(!toggle.contains(e.target))fold()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.hidden){fold();toggle.focus()}});
 toggle.onclick=()=>{links.hidden=!links.hidden;toggle.setAttribute('aria-expanded',String(!links.hidden))};
 const audioBox=document.getElementById('music')?.closest('.audio');
 if(audioBox){
