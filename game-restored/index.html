@@ -3,8 +3,25 @@ body:has(#mode.on) :is(.sdl-common-header,.sdl-ux-dock,#sdlReturn,#lykos){displa
 html[data-sdl-web2] body #mode.modeScreen.on{
 position:fixed!important;inset:0!important;z-index:1;margin:0!important;padding:0!important;height:100dvh!important;min-height:0!important;overflow:auto!important;
 background:linear-gradient(180deg,#03091370,#07102038 30%,#030811da 95%),url('/brand/web2-city-v1.webp') center 42%/cover #080e18!important}
-#mode .gameBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 4vw;background:#040a14ad;border-bottom:1px solid var(--sdl-edge)}
-#mode .gameBar a{font:600 13px system-ui;text-decoration:none;color:var(--sdl-text)}
+#mode .gameBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;padding:10px 3vw;background:#040a14ed;border-bottom:1px solid var(--sdl-edge)}
+#mode .gameBar a{font:600 13px system-ui;text-decoration:none;color:var(--sdl-text);white-space:nowrap}
+#mode .gameBar a:hover{color:var(--sdl-accent)}
+#mode .gameBar img{width:54px;height:50px;object-fit:contain;display:block}
+#mode .gameLinks,#mode .gameTools,#mode .gameTools .audio{display:flex!important;align-items:center;justify-content:center;gap:clamp(12px,1.45vw,26px);flex-wrap:wrap}
+#mode .gameTools,#mode .gameTools .audio{gap:8px}
+#mode .gameTools .audio{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:auto!important;z-index:auto!important}
+#mode .gameTools .audio button{min-height:34px;padding:7px 11px!important;color:var(--sdl-text);border:1px solid var(--sdl-edge);border-radius:22px;background:var(--sdl-deep)}
+#mode .gameTools .sdl-editions span{display:none}
+#mode .gameToggle{display:none}
+@media(max-width:1200px){#mode .gameLinks{order:3;width:100%;padding:8px 0;border-top:1px solid var(--sdl-edge)}}
+@media(max-width:760px){
+#mode .gameToggle{display:block;color:var(--sdl-text);background:transparent;border:1px solid var(--sdl-edge);border-radius:20px;padding:9px 16px}
+#mode .gameLinks[hidden]{display:none!important}
+#mode .gameLinks{display:grid!important;grid-template-columns:1fr 1fr;padding:12px}
+#mode .gameTools{width:100%;gap:6px}
+#mode .gameTools .audio button{padding:6px 8px!important}
+#mode .gameTools select{max-width:36vw}
+}
 html[data-sdl-web2] body #mode .modeWrap{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;width:min(880px,92vw);padding:28px 0 48px;min-height:calc(100svh - 68px);height:auto;box-sizing:border-box}
 html[data-sdl-web2] body #mode .modeBrand{text-align:center;text-shadow:0 2px 12px #000}
 html[data-sdl-web2] body #mode .modeBrand img{width:clamp(90px,15vh,152px);margin:0 auto 15px}
@@ -25,9 +42,22 @@ html[data-sdl-web2] body #mode .modeGrid .modeCard{min-height:0;padding:20px;gap
 </style></head>`);
 html=html.replace('</body>',`<script>(()=>{const lobby=document.getElementById('mode');
 if(lobby){
-const bar=document.createElement('nav');
+const bar=document.createElement('div');
 bar.className='gameBar';
-bar.innerHTML='<a href="/">← Volver al sitio</a><div class="sdl-theme-slot"></div>';
+bar.innerHTML='<a href="/#/inicio" aria-label="Sangre de Luna · Inicio"><img src="/api/seo?route=brand-logo" alt="Sangre de Luna"></a><button type="button" class="gameToggle" aria-controls="gameLinks" aria-expanded="false">☰ Menú</button><nav id="gameLinks" class="gameLinks" aria-label="Menú principal"><a href="/#/inicio">Inicio</a><a href="/#/episodios">Episodios</a><a href="/#/universo">Universo</a><a href="/#/tour">Recorridos 360°</a><a href="/#/personajes">Personajes</a><a href="/#/musica">Música</a><a href="/#/multimedia">Multimedia</a></nav><div class="gameTools"><div class="sdl-theme-slot"></div></div>';
+const toggle=bar.querySelector('.gameToggle'),links=bar.querySelector('.gameLinks');
+const compact=matchMedia('(max-width:760px)');
+function fold(){links.hidden=compact.matches;toggle.setAttribute('aria-expanded',String(!links.hidden))}
+fold();compact.addEventListener('change',fold);
+toggle.onclick=()=>{links.hidden=!links.hidden;toggle.setAttribute('aria-expanded',String(!links.hidden))};
+const audioBox=document.getElementById('music')?.closest('.audio');
+if(audioBox){
+const anchor=document.createComment('game audio');
+audioBox.before(anchor);
+function placeAudio(){if(lobby.classList.contains('on'))bar.querySelector('.gameTools').append(audioBox);else anchor.after(audioBox)}
+new MutationObserver(placeAudio).observe(lobby,{attributes:true,attributeFilter:['class']});
+placeAudio();
+}
 lobby.prepend(bar);
 lobby.querySelector('.siteBack')?.remove();
 lobby.querySelector('h1').textContent='Elige tu modo de juego';
