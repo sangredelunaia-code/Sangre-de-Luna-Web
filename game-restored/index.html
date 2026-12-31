@@ -47,27 +47,49 @@ html[data-sdl-web2] body #mode .modeGrid .modeCard{min-height:0;padding:20px;gap
 #mode .gameBar .gameLinks a{font:15px Georgia;padding:12px 14px}
 #mode .gameBar .gameLinks a:hover{background:#ffffff12;border-radius:7px}
 @media(max-width:760px){#mode .gameTools{order:3}}
+#mode .gameRibbon{text-align:center;font:10px/27px system-ui;letter-spacing:2px;color:var(--sdl-text);background:#06090cea}
+#mode .gameBar{margin:20px 3.1% 0;padding:0 3%;min-height:86px;border:1px solid #ffffff12;border-bottom:none;border-radius:24px 24px 0 0;background:linear-gradient(#050609ed,transparent);gap:20px}
+#mode .gameBar .gameLogo{display:flex;align-items:center;gap:10px;font:12px/1.1 Georgia;letter-spacing:3px}
+#mode .gameLogo img{width:92px;height:80px}
+#mode .gameBar .gameTools,#mode .sdl-top-access{display:flex;align-items:center;gap:16px;flex-wrap:nowrap}
+#mode .gameTools .sdl-editions{padding:0;border:none;background:none}
+#mode .gameTools select{background:var(--sdl-deep);color:var(--sdl-text);border:1px solid var(--sdl-edge);border-radius:5px;padding:6px;height:35px}
+#mode .gameTools a,#mode .findGame{display:grid;place-items:center;font-size:18px;color:var(--sdl-text);background:none;border:0;padding:4px;cursor:pointer}
+#mode .gameBar svg{width:19px;height:19px}
+#mode .sdl-top-icon:first-child svg{fill:currentColor}
+#mode .gameBar .gameToggle{font:14px system-ui;padding:10px 15px}
+#mode .gameLinks .audio{position:static!important;display:flex!important;flex-direction:row!important;justify-content:center;gap:8px;transform:none!important;width:auto!important;padding:10px 0}
+#mode .gameLinks input:not([hidden]){width:100%;padding:9px;background:#111c2b;color:white;border:1px solid var(--sdl-edge)}
+#mode .gameBar .gameLinks:not([hidden]){max-height:calc(100dvh - 165px)}
+@media(max-width:850px){#mode .gameBar{gap:8px;margin-top:8px;min-height:68px}#mode .gameLogo img{width:60px;height:56px}#mode .gameLogo span,#mode .gameTools .sdl-top-access{display:none}#mode .gameBar .gameTools{width:auto;order:1;gap:5px}#mode .gameBar .gameToggle{padding:8px}#mode .gameTools select{max-width:28vw}}
+@media(max-width:460px){#mode .gameTools a,#mode .findGame{display:none}#mode .gameRibbon{font-size:8px}}
 </style></head>`);
 html=html.replace('</body>',`<script>(()=>{const lobby=document.getElementById('mode');
 if(lobby){
 const bar=document.createElement('div');
 bar.className='gameBar';
-bar.innerHTML='<a href="/#/inicio" aria-label="Sangre de Luna · Inicio"><img src="/api/seo?route=brand-logo" alt="Sangre de Luna"></a><button type="button" class="gameToggle" aria-controls="gameLinks" aria-expanded="false">☰ Menú</button><nav id="gameLinks" class="gameLinks" aria-label="Menú principal"><a href="/#/inicio">Inicio</a><a href="/#/episodios">Episodios</a><a href="/#/universo">Universo</a><a href="/#/tour">Recorridos 360°</a><a href="/#/personajes">Personajes</a><a href="/#/musica">Música</a><a href="/#/multimedia">Multimedia</a><a href="/#/manada">La Manada</a><a href="/#/historias">Historias</a><a href="/#/libro">El libro</a><a href="/#/galeria">Galería</a><a href="/#/favoritos">Mi biblioteca</a></nav><div class="gameTools"><div class="sdl-theme-slot"></div></div>';
+bar.innerHTML='<a class="gameLogo" href="/#/inicio" aria-label="Sangre de Luna · Inicio"><img src="/api/seo?route=brand-logo" alt=""><span>SANGRE<br>DE LUNA</span></a><button type="button" class="gameToggle" aria-controls="gameLinks" aria-expanded="false">☰ Menú</button><nav id="gameLinks" class="gameLinks" aria-label="Menú principal"><a href="/#/inicio">Inicio</a><a href="/#/episodios">Episodios</a><a href="/#/universo">Universo</a><a href="/#/tour">Recorridos 360°</a><a href="/#/personajes">Personajes</a><a href="/#/musica">Música</a><a href="/#/multimedia">Multimedia</a><a href="/#/manada">La Manada</a><a href="/#/historias">Historias</a><a href="/#/libro">El libro</a><a href="/#/galeria">Galería</a><a href="/#/favoritos">Mi biblioteca</a></nav><div class="gameTools"><div class="sdl-theme-slot"></div><a href="/#/favoritos" aria-label="Mi biblioteca" title="Mi biblioteca">☆</a><button type="button" class="findGame" aria-label="Buscar secciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><nav class="sdl-top-access" aria-label="Accesos rápidos"><a class="sdl-top-icon" href="https://mail.sangredeluna.com/webmail" aria-label="Abrir Sangre de Luna Mail" title="Webmail de Sangre de Luna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.46l9 6.3 9-6.3V7H3Zm18 2.9-8.43 5.9a1 1 0 0 1-1.14 0L3 9.9V17h18V9.9Z"/></svg></a><a class="sdl-top-icon" href="/fanclub" data-sdl-external aria-label="Fan Club" title="Fan Club"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5v2"/></svg></a><a class="sdl-top-icon" href="/admin" data-sdl-external rel="nofollow" aria-label="Admin Studio" title="Admin Studio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 8 4v6c0 5-3.6 8-8 10-4.4-2-8-5-8-10V6z"/><circle cx="12" cy="10" r="2"/><path d="M12 12v4"/></svg></a></nav></div>';
 const toggle=bar.querySelector('.gameToggle'),links=bar.querySelector('.gameLinks');
-function fold(){links.hidden=true;toggle.setAttribute('aria-expanded','false')}
+function fold(){links.querySelectorAll('input,a').forEach(el=>{el.hidden=el.tagName==='INPUT';if(el.hidden)el.value='' });links.hidden=true;toggle.setAttribute('aria-expanded','false')}
 fold();
-document.addEventListener('click',e=>{if(!toggle.contains(e.target))fold()});
+document.addEventListener('click',e=>{if(!toggle.contains(e.target)&&!e.target.closest('.findGame')&&(!links.contains(e.target)||e.target.closest('a')))fold()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.hidden){fold();toggle.focus()}});
 toggle.onclick=()=>{links.hidden=!links.hidden;toggle.setAttribute('aria-expanded',String(!links.hidden))};
 const audioBox=document.getElementById('music')?.closest('.audio');
 if(audioBox){
 const anchor=document.createComment('game audio');
 audioBox.before(anchor);
-function placeAudio(){if(lobby.classList.contains('on'))bar.querySelector('.gameTools').append(audioBox);else anchor.after(audioBox)}
+function placeAudio(){if(lobby.classList.contains('on'))links.append(audioBox);else anchor.after(audioBox)}
 new MutationObserver(placeAudio).observe(lobby,{attributes:true,attributeFilter:['class']});
 placeAudio();
 }
-lobby.prepend(bar);
+const ribbon=document.createElement('div');
+ribbon.className='gameRibbon';ribbon.textContent='SANGRE DE LUNA · UNIVERSO OFICIAL';
+lobby.prepend(ribbon,bar);
+const filter=document.createElement('input');
+filter.type='search';filter.placeholder='Buscar secciones';filter.setAttribute('aria-label','Buscar secciones');filter.hidden=true;links.prepend(filter);
+filter.oninput=()=>links.querySelectorAll('a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(filter.value.trim().toLowerCase()));
+bar.querySelector('.findGame').onclick=()=>{links.hidden=false;toggle.setAttribute('aria-expanded','true');filter.hidden=false;filter.focus()};
 lobby.querySelector('.siteBack')?.remove();
 lobby.querySelector('h1').textContent='Elige tu modo de juego';
 lobby.querySelector('.modeBrand .ey').textContent='CRÓNICAS DE LA CIUDADELA';
