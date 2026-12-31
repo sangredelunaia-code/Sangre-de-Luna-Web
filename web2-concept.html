@@ -383,6 +383,7 @@ function homeCard(i,episode=false){const b=el('button','item home-live-card');b.
 function normalizedTitle(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function episodeArt(i){if(i.img!==assets+'hero.webp'&&!i.img.startsWith('https://i.ytimg.com/vi/'))return i.img;const title=normalizedTitle(i.title);const g=pageData.galeria.items.find(x=>x.live&&normalizedTitle(x.title).length>=10&&(title.includes(normalizedTitle(x.title))||normalizedTitle(x.title).includes(title)));return g?.img||i.img}
 function syncHome(){function emptyRail(section,description){const rail=document.querySelector('#'+section+' .rail');if(!rail)return;const p=el('p','sdl-home-empty',description);p.setAttribute('role','status');rail.replaceChildren(p)}if(statuses.episodios==='live'){const rows=pageData.episodios.items.filter(i=>i.live&&i.videoId).sort((a,b)=>b.season-a.season||b.sortOrder-a.sortOrder);const rail=document.querySelector('#episodios .rail');if(rail&&rows.length){rail.replaceChildren(...rows.slice(0,8).map(i=>homeCard({...i,img:episodeArt(i)},true)));const section=document.querySelector('#episodios .shelf-head h2');if(section)section.textContent='Últimos episodios disponibles'}const feature=document.querySelector('#dynamic-chapter');if(!rows.length){emptyRail('episodios','Todavía no hay episodios publicados con video.');if(feature){const copy=feature.querySelector('.chapter-copy');copy.querySelector('.kicker').textContent='SANGRE DE LUNA · LA SERIE';copy.querySelector('h2').textContent='Nuevos episodios próximamente';copy.querySelector('p').textContent='Explora el universo mientras llega el próximo capítulo.';const old=copy.querySelector('a,button');if(old){const a=el('a','gold-btn','Explorar episodios');a.href='#/episodios';old.replaceWith(a)}}}if(feature&&rows.length){const i=rows[0],copy=feature.querySelector('.chapter-copy'),photo=feature.querySelector('.chapter-photo');copy.querySelector('.kicker').textContent='ÚLTIMO EPISODIO DISPONIBLE EN EL CATÁLOGO';copy.querySelector('h2').textContent=i.title;copy.querySelector('p').textContent=i.subtitle;const a=el('button','gold-btn main-btn','▶ Ver episodio');a.type='button';a.addEventListener('click',()=>showDetail({...i,img:episodeArt(i)}));const old=copy.querySelector('a,button');if(old)old.replaceWith(a);const settings=homeFeatureSettings;const customArt=settings?.image_url||gallery(settings?.image_path);const art=customArt||episodeArt(i);const focus=value=>value==null?50:Math.max(0,Math.min(100,Number(value)||0));photo.style.setProperty('--episode-art-position',customArt?focus(settings.image_position_x)+'% '+focus(settings.image_position_y)+'%':'center');photo.style.setProperty('--episode-art-fit',customArt&&settings.image_fit==='contain'?'contain':'cover');photo.style.backgroundImage='linear-gradient(90deg,transparent,var(--theme-feature-shade,#0b090680)),url('+JSON.stringify(safeImg(art,assets+'hero.webp'))+')';photo.setAttribute('aria-label',i.title)}}if(statuses.personajes==='live'){const rail=document.querySelector('#personajes .rail');if(rail&&pageData.personajes.items.length)rail.replaceChildren(...pageData.personajes.items.slice(0,12).map(i=>homeCard(i)));else if(rail)emptyRail('personajes','Todavía no hay fichas de personajes publicadas.');const featured=homeFeatureSettings&&weeklyCharacter(pageData.personajes.items,homeFeatureSettings);document.querySelector('.home-featured-link')?.remove();let block=document.getElementById('sdl-featured-character');if(!featured){block?.remove()}else{if(!block){block=el('section','sdl-featured-character');block.id='sdl-featured-character';block.setAttribute('aria-label','Personaje destacado');document.getElementById('personajes')?.before(block)}const im=el('img','featured-portrait');im.src=featured.img;im.alt=featured.title;im.loading='lazy';im.decoding='async';const copy=el('div','featured-copy');copy.append(el('div','series-label','PERSONAJE DESTACADO'),el('h2','',featured.title));if(featured.subtitle)copy.append(el('p','featured-role',featured.subtitle));if(featured.description){const excerpt=featured.description.trim();copy.append(el('p','featured-bio',excerpt.length>260?excerpt.slice(0,260).replace(/\s+\S*$/,'')+'…':excerpt))}const b=el('button','gold-btn main-btn','Conocer al personaje ↗');b.type='button';b.addEventListener('click',()=>showDetail(featured));copy.append(b);block.replaceChildren(im,copy)}}}
+window.sdlReadAmbient=()=>readSetting('site_ambient_audio','is_active,audio_url,volume');
 async function readSetting(table,fields,extra={}){const url=new URL(db+'/rest/v1/'+table);url.searchParams.set('select',fields);url.searchParams.set('id','eq.1');Object.entries(extra).forEach(([k,v])=>url.searchParams.set(k,v));const r=await fetch(url,{headers:{apikey:key},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Setting unavailable');const rows=await r.json();return Array.isArray(rows)?rows[0]:null}
 function safeYoutube(v){try{const u=new URL(v);if(u.protocol==='https:'&&['youtube.com','www.youtube.com','youtu.be','m.youtube.com'].includes(u.hostname)&&!u.username&&!u.password)return u.href}catch{}return ''}
 async function syncPremiere(){try{const p=await readSetting('premiere_alert','title,eyebrow,youtube_url,premiere_at,show_from,hide_at,button_text,is_active',{is_active:'eq.true'});if(!p?.is_active||!p.title)return;const now=Date.now(),from=p.show_from?Date.parse(p.show_from):null,until=p.hide_at?Date.parse(p.hide_at):null;if((from!==null&&(!Number.isFinite(from)||now<from))||(until!==null&&(!Number.isFinite(until)||now>=until)))return;const href=safeYoutube(p.youtube_url);if(!href)return;const box=el('section','premiere-home'),copy=el('div');copy.append(el('div','series-label',p.eyebrow||'ESTRENO'),el('h2','',p.title));if(p.premiere_at&&Number.isFinite(Date.parse(p.premiere_at)))copy.append(el('p','',new Intl.DateTimeFormat('es-EC',{dateStyle:'full',timeStyle:'short',timeZone:'America/Guayaquil'}).format(new Date(p.premiere_at))+' · Ecuador'));const a=el('a','gold-btn main-btn',p.button_text||'Ver estreno ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.append(copy,a);document.querySelector('#dynamic-chapter')?.before(box)}catch{}}
@@ -448,8 +449,28 @@ html.sdl-public-modal-open{overflow:hidden}
 <script id="sdl-home-audio">(()=>{
  const q=new URLSearchParams(location.search),home=document.querySelector('main#inicio');
  if(!home||q.has('admin')||q.has('welcome-preview')||location.pathname==='/admin')return;
- const theme=new Audio('/assets/blood-moon-theme.mp3');
- theme.loop=true;theme.volume=.18;theme.preload='metadata';
+ const theme=new Audio();
+ theme.crossOrigin='anonymous';theme.loop=true;theme.preload='metadata';
+ let configured=false,loading=false,lastCheck=0,track='';
+ async function refreshAmbient(){
+   if(loading||document.hidden||home.hidden)return;
+   loading=true;
+   try{
+     const row=await window.sdlReadAmbient();
+     const url=row?.is_active&&row.audio_url?new URL(row.audio_url,location.origin):null;
+     const next=url&&(url.origin===location.origin||url.origin==='https://huvramoqtrorcoywipvm.supabase.co')?url.href:'';
+     configured=!!next;
+     const volume=Number(row?.volume??.18);
+     theme.volume=Number.isFinite(volume)?Math.max(0,Math.min(1,volume)):.18;
+     if(track!==next){
+       theme.pause();track=next;
+       if(next)theme.src=next;else theme.removeAttribute('src');
+       theme.load();
+     }
+     lastCheck=Date.now();
+   }catch(e){console.warn('No se pudo consultar la música ambiental',e)}
+   finally{loading=false;sync()}
+ }
  function connectWave(){
    const wave=document.querySelector('.sound-note .wave'),Context=window.AudioContext||window.webkitAudioContext;
    if(!wave||!Context)return;
@@ -511,7 +532,8 @@ html.sdl-public-modal-open{overflow:hidden}
  function paint(){
    const playing=enabled&&!theme.paused;
    for(const b of buttons){
-     b.textContent=playing?'Silenciar música':'Activar música';
+     b.disabled=!configured;
+     b.textContent=!configured?(lastCheck?'Música desactivada':'Cargando música…'):playing?'Silenciar música':'Activar música';
      b.setAttribute('aria-pressed',String(playing));
    }
  }
@@ -519,7 +541,7 @@ html.sdl-public-modal-open{overflow:hidden}
    const gate=welcome(),custom=gate&&!gate.querySelector('[data-home-music]');
    const blocked=home.hidden||document.hidden||custom||document.querySelector('#catalog-detail:not([hidden]),#sdl-announcement[open] iframe,#sdl-announcement[open] video')||
      [...document.querySelectorAll('audio,video')].some(m=>!m.paused&&!m.muted&&!m.ended&&m.volume>0);
-   if(!enabled||blocked){theme.pause();paint();return}
+   if(!configured||!enabled||blocked){theme.pause();paint();return}
    if(!attempt&&theme.paused){
      attempt=true;
      theme.play().catch(()=>{}).finally(()=>{attempt=false;paint()});
@@ -534,7 +556,7 @@ html.sdl-public-modal-open{overflow:hidden}
  buttons.forEach(b=>b.addEventListener('click',toggle));
  function attach(){
    const b=welcome()?.querySelector('.sdl-welcome-sound');
-   if(b&&b.hidden&&!b.onclick){b.hidden=false;b.dataset.homeMusic='';buttons.push(b);b.addEventListener('click',toggle)}
+   if(b&&b.hidden&&!b.onclick&&!b.hasAttribute('data-home-music')){b.hidden=false;b.dataset.homeMusic='';buttons.push(b);b.addEventListener('click',toggle)}
    sync();
  }
  new MutationObserver(attach).observe(document.body,{childList:true});
@@ -547,5 +569,11 @@ html.sdl-public-modal-open{overflow:hidden}
  for(const name of ['click','keydown'])document.addEventListener(name,e=>{
    if(!e.target.closest?.('[data-home-music],.sdl-welcome-sound')&&theme.paused)sync();
  },true);
- attach();
+ function checkAmbient(){if(!document.hidden&&!home.hidden&&Date.now()-lastCheck>1500)refreshAmbient()}
+ window.addEventListener('focus',checkAmbient);
+ window.addEventListener('pageshow',checkAmbient);
+ window.addEventListener('hashchange',checkAmbient);
+ document.addEventListener('visibilitychange',checkAmbient);
+ setInterval(checkAmbient,60000);
+ attach();refreshAmbient();
 })();</script></body></html>
