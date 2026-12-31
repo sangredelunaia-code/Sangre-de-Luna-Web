@@ -672,7 +672,7 @@ const lykosVoice=(()=>{
  if(utterance){utterance=null;synth.cancel()}
  render();
  }
- function say(text){
+ function say(text,retry=false){
  if(!enabled||guide.hidden)return;
  stop();
  if(!synth||!window.SpeechSynthesisUtterance){status.textContent='La lectura en voz alta no está disponible.';return}
@@ -681,9 +681,14 @@ const lykosVoice=(()=>{
  const voices=synth.getVoices().filter(v=>/^es[-_]/i.test(v.lang));
  const latin=v=>!/^es[-_]ES/i.test(v.lang),male=v=>/pablo|diego|jorge|carlos|andrés|alvaro|álvaro|alonso|miguel|raul|raúl|mateo|gonzalo|luis|rodrigo|manuel|juan|martín|male\b/i.test(v.name.replace(/female/ig,''));
  const voice=voices.find(v=>latin(v)&&male(v))||voices.find(male)||voices.find(latin)||voices[0];
- if(voice)u.voice=voice;u.lang=voice?.lang||'es-EC';u.pitch=.9;u.rate=.97;
+ if(!retry&&voice)u.voice=voice;u.lang=retry?'es':voice?.lang||'es-EC';if(!retry){u.pitch=.9;u.rate=.97}
  utterance=u;u.onend=()=>{if(utterance===u)utterance=null};
- u.onerror=()=>{if(utterance===u){utterance=null;status.textContent='No se pudo reproducir la voz. Puedes continuar por texto.'}};
+ u.onerror=e=>{
+ if(utterance!==u)return;
+ utterance=null;
+ if(!retry&&!['not-allowed','canceled','interrupted'].includes(e.error)){say(text,true);return}
+ status.textContent=e.error==='not-allowed'?'El navegador bloqueó la voz. Revisa el permiso de sonido.':!synth.getVoices().length?'El navegador no ofrece voces. Activa una voz en español en tu dispositivo o continúa por texto.':'No se pudo reproducir la voz en español. Puedes continuar por texto.';
+ };
  synth.speak(u);
  }catch{status.textContent='No se pudo iniciar la voz.'}
  }
